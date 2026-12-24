@@ -1,5 +1,3 @@
-// Marked "todo" so the checks stay green until canMoveTicket is written.
-// When every case passes, delete the `{ todo: true }`.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
@@ -12,7 +10,7 @@ const allowed = new Set([
   'IN_REVIEW>IN_PROGRESS',
 ]);
 
-describe('canMoveTicket', { todo: true }, () => {
+describe('canMoveTicket', () => {
   for (const from of TICKET_STATUSES) {
     for (const to of TICKET_STATUSES) {
       const expected = allowed.has(`${from}>${to}`);

@@ -2,21 +2,16 @@ export const TICKET_STATUSES = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'] as c
 
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 
-/**
- * May a student move their ticket from one status to another?
- *
- * YOUR TASK. Allow exactly these moves and refuse every other one:
- *   TODO        -> IN_PROGRESS   start working
- *   IN_PROGRESS -> TODO          put it back
- *   IN_PROGRESS -> IN_REVIEW     hand it in
- *   IN_REVIEW   -> IN_PROGRESS   make changes
- *
- * Nobody can move a ticket to DONE themselves: later, only a review will do that.
- *
- * Check your work with:  pnpm test:mine
- */
+// For each status, where a student may move the ticket next. Nobody can move a
+// ticket to DONE themselves: later, only a review will do that.
+const allowedMoves: Record<TicketStatus, readonly TicketStatus[]> = {
+  TODO: ['IN_PROGRESS'],
+  IN_PROGRESS: ['TODO', 'IN_REVIEW'],
+  IN_REVIEW: ['IN_PROGRESS'],
+  DONE: [],
+};
+
+/** May a student move their ticket from one status to another? */
 export function canMoveTicket(from: TicketStatus, to: TicketStatus): boolean {
-  // Replace these two lines with your code.
-  void [from, to];
-  return false;
+  return allowedMoves[from].includes(to);
 }

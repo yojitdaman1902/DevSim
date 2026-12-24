@@ -15,8 +15,7 @@
     "build:shared": "pnpm --filter @devsim/shared build",
     "typecheck": "pnpm build:shared && pnpm -r typecheck",
     "test": "pnpm build:shared && pnpm -r test",
-    "lint": "eslint .",
-    "test:mine": "pnpm build:shared && pnpm --filter @devsim/api exec tsx --test test/ticket-status.test.ts"
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
