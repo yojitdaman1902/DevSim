@@ -154,8 +154,8 @@ what they create. There is no linter or frontend test yet.
 
 - `Ticket` is the shared backlog; `TicketProgress` is one student's status (no row = TODO).
 - Allowed moves live in `canMoveTicket` (`packages/shared/src/ticket-status.ts`).
-- The six ticket texts were inserted by the `add_tickets` migration. The sample codebase must
-  match them.
+- Ticket texts are inserted by migrations. A new ticket needs sample code, `TEST_CASES`,
+  `TICKET_GUIDE` and `HELPDESK_FILES` entries to match.
 
 ## Code workspace
 

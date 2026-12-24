@@ -54,7 +54,7 @@ flowchart LR
 ## Known limits
 
 - Ticket tests are visible in this repository.
-- Six tickets and one project so far.
+- Twelve tickets and one project so far.
 - AI reviews can be wrong.
 - Signing out does not invalidate a copied session token before it expires (7 days).
 - No email verification or password reset.

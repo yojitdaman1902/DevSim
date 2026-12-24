@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildRoadmap, type Profile, startingLevel } from '@devsim/shared';
+import { buildRoadmap, type Profile, startingLevel, TICKET_GUIDE } from '@devsim/shared';
 
 const profile = (javascript: Profile['javascript'], projects: Profile['projects']): Profile => ({
   javascript,
@@ -34,6 +34,6 @@ test('a first-try pass moves up, repeated failures move down', () => {
 });
 
 test('finishing everything leaves no next ticket', () => {
-  const all = ['HD-1', 'HD-2', 'HD-3', 'HD-4', 'HD-5', 'HD-6'].map((key) => ({ key, failedRuns: 1 }));
+  const all = Object.keys(TICKET_GUIDE).map((key) => ({ key, failedRuns: 1 }));
   assert.equal(next(profile('basics', 'none'), all), undefined);
 });

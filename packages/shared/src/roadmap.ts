@@ -21,10 +21,16 @@ export function startingLevel({ javascript, projects }: Profile): Level {
 export const TICKET_GUIDE: Record<string, { difficulty: number; skill: string; tip: string; lesson: string }> = {
   'HD-1': { difficulty: 1, skill: 'Checking input', tip: 'Check what you were given before using it.', lesson: 'errors' },
   'HD-4': { difficulty: 1, skill: 'Conditions', tip: 'Handle the special case first and return early.', lesson: 'decisions' },
+  'HD-7': { difficulty: 1, skill: 'Counting with a condition', tip: 'Keep only what matches, then count.', lesson: 'loops' },
+  'HD-8': { difficulty: 1, skill: 'Mapping values', tip: 'An object can translate one value into another.', lesson: 'objects' },
   'HD-3': { difficulty: 2, skill: 'Filtering lists', tip: 'filter keeps the items that pass a test.', lesson: 'array-methods' },
   'HD-5': { difficulty: 2, skill: 'Searching text', tip: 'Lower-case both texts, then use includes.', lesson: 'array-methods' },
+  'HD-9': { difficulty: 2, skill: 'Avoiding mutation', tip: 'Return a copy instead of changing the input.', lesson: 'objects' },
+  'HD-10': { difficulty: 2, skill: 'Grouping and totals', tip: 'Start every total at zero, then add to it.', lesson: 'loops' },
   'HD-2': { difficulty: 3, skill: 'Sorting', tip: 'sort takes a function that compares two items.', lesson: 'arrays' },
   'HD-6': { difficulty: 3, skill: 'Refactoring', tip: 'Write one function, then replace each copy.', lesson: 'functions' },
+  'HD-11': { difficulty: 3, skill: 'Off-by-one errors', tip: 'Work out the first and last positions by hand.', lesson: 'arrays' },
+  'HD-12': { difficulty: 3, skill: 'Concurrent requests', tip: 'Promise.allSettled waits for many promises at once.', lesson: 'async' },
 };
 
 export interface Completion {

@@ -12,6 +12,12 @@ export const HELPDESK_FILES = [
   'src/reportList.ts',
   'src/reportDetails.ts',
   'src/closedSummary.ts',
+  'src/countReports.ts',
+  'src/priorityCode.ts',
+  'src/renameReport.ts',
+  'src/countByPriority.ts',
+  'src/pages.ts',
+  'src/loadReports.ts',
 ] as const;
 
 export const saveFileSchema = z.object({

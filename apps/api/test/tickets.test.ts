@@ -43,10 +43,10 @@ const move = (key: string, status: string) =>
     body: JSON.stringify({ status }),
   });
 
-test('a new student sees six tickets, all to do', async () => {
+test('a new student sees twelve tickets, all to do', async () => {
   const response = await fetch(`${base}/tickets`, { headers: { Cookie: cookie } });
   const { tickets } = (await response.json()) as TicketsResponse;
-  assert.equal(tickets.length, 6);
+  assert.equal(tickets.length, 12);
   assert.ok(tickets.every((ticket) => ticket.status === 'TODO'));
 });
 
