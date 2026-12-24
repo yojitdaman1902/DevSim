@@ -110,15 +110,15 @@ export function RoadmapPage() {
             if (!ticket || !guide) return null;
             const marker = {
               done: 'bg-accent border-accent text-white',
-              next: 'border-link text-link border-2',
-              later: 'border-line text-muted',
-              optional: 'border-line text-muted border-dashed',
+              next: 'bg-surface border-link text-link border-2',
+              later: 'bg-surface border-line text-muted',
+              optional: 'bg-surface border-line text-muted border-dashed',
             }[step.state];
             return (
               <li key={step.key} className="flex gap-3">
                 {/* The marker and the line below it draw the path. */}
                 <div className="flex flex-col items-center">
-                  <span className={`bg-surface grid size-8 shrink-0 place-items-center rounded-full border text-xs font-semibold ${marker}`}>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-full border text-xs font-semibold ${marker}`}>
                     {step.state === 'done' ? <Check aria-hidden className="size-4" /> : index + 1}
                   </span>
                   {index < plan.steps.length - 1 && <span aria-hidden className="bg-line w-px flex-1" />}
