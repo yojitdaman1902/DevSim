@@ -3,6 +3,7 @@ export * from './company.js';
 export * from './submission.js';
 export * from './ticket.js';
 export * from './ticket-status.js';
+export * from './training.js';
 export * from './workspace.js';
 
 /** Product name, shown by the web app and reported by the API. */

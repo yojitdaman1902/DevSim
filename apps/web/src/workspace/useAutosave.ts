@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { api } from '../lib/api';
-
 export type SaveState = 'saved' | 'saving' | 'failed';
 
 /** Saves a file shortly after typing stops, and on leaving the page. */
-export function useAutosave(ticketKey: string) {
+/** `persist` must keep the same identity between renders. */
+export function useAutosave(persist: (path: string, content: string) => Promise<unknown>) {
   const [state, setState] = useState<SaveState>('saved');
   const waiting = useRef(new Map<string, { timer: number; content: string }>());
   const queue = useRef(Promise.resolve()); // one request at a time keeps saves in order
@@ -18,9 +17,8 @@ export function useAutosave(ticketKey: string) {
       clearTimeout(entry.timer);
       waiting.current.delete(path);
 
-      const options = { method: 'PUT', body: { path, content: entry.content } } as const;
       queue.current = queue.current
-        .then(() => api<void>(`/tickets/${ticketKey}/files`, options))
+        .then(() => persist(path, entry.content))
         .then(
           () => {
             failed.current.delete(path);
@@ -33,7 +31,7 @@ export function useAutosave(ticketKey: string) {
           },
         );
     },
-    [ticketKey],
+    [persist],
   );
 
   const save = useCallback(

@@ -3,10 +3,10 @@ export type Load = (path: string) => Record<string, (...args: never[]) => unknow
 
 export interface TestCase {
   name: string;
-  run: (load: Load) => void;
+  run: (load: Load) => void | Promise<void>;
 }
 
-function equal(actual: unknown, expected: unknown): void {
+export function equal(actual: unknown, expected: unknown): void {
   const [a, b] = [JSON.stringify(actual), JSON.stringify(expected)];
   if (a !== b) {
     throw new Error(`Expected ${b}, got ${a}`);
@@ -14,7 +14,7 @@ function equal(actual: unknown, expected: unknown): void {
 }
 
 /** Calls a function the student's file should export. */
-function call(load: Load, path: string, name: string, ...args: unknown[]): unknown {
+export function call(load: Load, path: string, name: string, ...args: unknown[]): unknown {
   const fn = load(path)[name];
   if (typeof fn !== 'function') {
     throw new Error(`${path}.ts should export a function called ${name}`);

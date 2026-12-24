@@ -7,6 +7,7 @@ import { companiesRouter } from './companies/routes.js';
 import { env } from './env.js';
 import { errorHandler, notFound } from './http/errors.js';
 import { ticketsRouter } from './tickets/routes.js';
+import { trainingRouter } from './training/routes.js';
 
 export const app = express();
 
@@ -23,6 +24,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/companies', companiesRouter);
 app.use('/api/tickets', ticketsRouter);
+app.use('/api/training', trainingRouter);
 
 app.use(notFound);
 app.use(errorHandler);

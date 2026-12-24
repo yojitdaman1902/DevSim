@@ -7,7 +7,8 @@ import { useIsDark } from './useIsDark';
 
 // Type checking runs in background threads, so typing stays smooth.
 self.MonacoEnvironment = {
-  getWorker: (_id, label) => (label === 'typescript' ? new TypeScriptWorker() : new EditorWorker()),
+  getWorker: (_id, label) =>
+    label === 'typescript' || label === 'javascript' ? new TypeScriptWorker() : new EditorWorker(),
 };
 
 monaco.typescript.typescriptDefaults.setCompilerOptions({

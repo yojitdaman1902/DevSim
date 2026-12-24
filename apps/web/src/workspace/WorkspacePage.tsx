@@ -1,10 +1,11 @@
 import { HELPDESK_FILES, type TicketResponse, type WorkspaceResponse } from '@devsim/shared';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { Loading, statusLabels } from '../components/tickets';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { DesktopOnly } from './DesktopOnly';
 import { originalFiles } from './files';
 import { TestPanel } from './TestPanel';
 import { useAutosave } from './useAutosave';
@@ -17,28 +18,26 @@ const saveLabels = { saved: 'Saved', saving: 'Saving…', failed: 'Not saved. Ch
 
 export function WorkspacePage() {
   const { key = '' } = useParams();
-  const [wide] = useState(() => matchMedia('(min-width: 768px)').matches);
 
-  if (!wide) {
-    return (
-      <main className="grid min-h-dvh place-content-center gap-3 px-6 text-center">
-        <p className="text-sm">The code editor needs a computer screen.</p>
-        <Link to={`/tickets/${key}`} className="text-link text-sm hover:underline">
-          Back to the ticket
-        </Link>
-      </main>
-    );
-  }
-  // The key gives each ticket a fresh editor.
-  return <Workspace key={key} ticketKey={key} />;
+  return (
+    <DesktopOnly back={`/tickets/${key}`}>
+      {/* The key gives each ticket a fresh editor. */}
+      <Workspace key={key} ticketKey={key} />
+    </DesktopOnly>
+  );
 }
 
 function Workspace({ ticketKey }: { ticketKey: string }) {
   const base = `/tickets/${encodeURIComponent(ticketKey)}`;
   const ticket = useApi<TicketResponse>(base);
   const workspace = useApi<WorkspaceResponse>(`${base}/files`);
-  const { state, save, flush } = useAutosave(ticketKey);
-  const tests = useTestRun(ticketKey);
+  const persist = useCallback(
+    (file: string, content: string) =>
+      api<void>(`${base}/files`, { method: 'PUT', body: { path: file, content } }),
+    [base],
+  );
+  const { state, save, flush } = useAutosave(persist);
+  const tests = useTestRun();
   const edits = useRef<Record<string, string>>({}); // what is in the editor right now
   const [submitting, setSubmitting] = useState(false);
   const [path, setPath] = useState<string>('README.md');
@@ -98,7 +97,7 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
         <button
           type="button"
           disabled={tests.running}
-          onClick={() => tests.run({ ...files, ...edits.current })}
+          onClick={() => tests.run({ ticketKey, files: { ...files, ...edits.current } })}
           className="border-line hover:border-link shrink-0 rounded-lg border px-3 py-1.5 font-medium disabled:opacity-60"
         >
           {tests.running ? 'Running…' : 'Run tests'}

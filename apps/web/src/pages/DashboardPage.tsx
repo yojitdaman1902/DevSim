@@ -1,5 +1,7 @@
 import type { TicketsResponse } from '@devsim/shared';
 
+import { Link } from 'react-router';
+
 import { useAuth } from '../auth/auth-context';
 import { Loading, statusLabels, TicketCard } from '../components/tickets';
 import { PageHeader, ProjectList } from '../components/ui';
@@ -20,6 +22,13 @@ export function DashboardPage() {
       <PageHeader title={`Welcome, ${name}`}>
         You are an engineer at {company.name}. {company.description}
       </PageHeader>
+
+      <p className="border-line bg-surface mb-8 rounded-xl border p-4 text-sm">
+        New to JavaScript?{' '}
+        <Link to="/training" className="text-link font-medium hover:underline">
+          Start with Training
+        </Link>
+      </p>
 
       <h2 className="mb-3 font-semibold">
         {current?.status === 'IN_PROGRESS' ? 'Your current ticket' : 'Next ticket'}

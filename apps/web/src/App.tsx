@@ -9,6 +9,8 @@ import { ProjectPage } from './pages/ProjectPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { TicketPage } from './pages/TicketPage';
 import { TicketsPage } from './pages/TicketsPage';
+import { TrainingPage } from './pages/TrainingPage';
+import { LessonPage } from './workspace/LessonPage';
 import { WorkspacePage } from './workspace/WorkspacePage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -23,7 +25,9 @@ export function App() {
           </Route>
           <Route element={<RouteGuard allow="authenticated" />}>
             <Route path="/tickets/:key/code" element={<WorkspacePage />} />
+            <Route path="/training/:id" element={<LessonPage />} />
             <Route element={<AppShell />}>
+              <Route path="/training" element={<TrainingPage />} />
               <Route path="/" element={<DashboardPage />} />
               <Route path="/tickets" element={<TicketsPage />} />
               <Route path="/tickets/:key" element={<TicketPage />} />

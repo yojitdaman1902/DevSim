@@ -1,11 +1,12 @@
 import type { TestResult } from '@devsim/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { TestJob } from './test.worker';
 import TestWorker from './test.worker?worker';
 
 const TIME_LIMIT_MS = 5000;
 
-export function useTestRun(ticketKey: string) {
+export function useTestRun() {
   const [results, setResults] = useState<TestResult[]>();
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
@@ -26,7 +27,7 @@ export function useTestRun(ticketKey: string) {
     setError('');
   }, [stop]);
 
-  function run(files: Record<string, string>) {
+  function run(job: TestJob) {
     clear();
     setRunning(true);
     const worker = new TestWorker();
@@ -43,7 +44,7 @@ export function useTestRun(ticketKey: string) {
       setResults(event.data);
     };
     worker.onerror = () => fail('The tests could not run.');
-    worker.postMessage({ ticketKey, files });
+    worker.postMessage(job);
   }
 
   const passed = results !== undefined && results.length > 0 && results.every((result) => result.passed);

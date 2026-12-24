@@ -22,6 +22,7 @@ model User {
   memberships  Membership[]
   tickets      TicketProgress[]
   files        WorkspaceFile[]
+  lessons      LessonProgress[]
   submissions  Submission[]
 }
 
@@ -130,4 +131,16 @@ model Submission {
   ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@index([userId, ticketId])
+}
+
+/// A student's code for one training lesson. The lessons themselves live in shared.
+model LessonProgress {
+  userId    String
+  lessonId  String
+  code      String
+  passed    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
 }

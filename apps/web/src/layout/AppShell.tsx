@@ -1,5 +1,5 @@
 import { APP_NAME, type CompanyResponse } from '@devsim/shared';
-import { FolderKanban, LayoutDashboard, LogOut, Ticket } from 'lucide-react';
+import { FolderKanban, GraduationCap, LayoutDashboard, LogOut, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 
@@ -10,6 +10,7 @@ import type { Company } from './useCompany';
 
 const links = [
   { to: '/', label: 'Dashboard', Icon: LayoutDashboard },
+  { to: '/training', label: 'Training', Icon: GraduationCap },
   { to: '/tickets', label: 'Tickets', Icon: Ticket },
   { to: '/projects', label: 'Projects', Icon: FolderKanban },
 ];
@@ -52,7 +53,7 @@ export function AppShell() {
       <header className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 border-b p-4 md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:border-r md:border-b-0">
         <p className="px-2 font-semibold tracking-tight">{APP_NAME}</p>
 
-        <nav aria-label="Main" className="order-last flex w-full gap-1 md:order-none md:mt-4 md:flex-col">
+        <nav aria-label="Main" className="order-last flex w-full flex-wrap gap-1 md:order-none md:mt-4 md:flex-col">
           {links.map(({ to, label, Icon }) => (
             <NavLink
               key={to}

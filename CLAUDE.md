@@ -168,6 +168,12 @@ what they create. There is no linter or frontend test yet.
   (`runTests` executes code: never call it in the API). Submitting stores the files and the
   reported results and is the only way to reach In review.
 
+## Training
+
+- Lessons are data in `packages/shared/src/training.ts`; tests in `testing/lessons.ts`.
+- `LessonProgress` holds each student's code and pass. The API enforces the order.
+- Still to do: the skip check for students who know JavaScript (with the starting questions).
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com

@@ -1,6 +1,11 @@
 // Runs the student's code on a separate thread, away from the page.
-import { runTests } from '@devsim/shared/testing';
+import { runLesson, runTests } from '@devsim/shared/testing';
 
-self.onmessage = (event: MessageEvent<{ ticketKey: string; files: Record<string, string> }>) => {
-  self.postMessage(runTests(event.data.ticketKey, event.data.files));
+export type TestJob = { ticketKey: string; files: Record<string, string> } | { lessonId: string; code: string };
+
+self.onmessage = async (event: MessageEvent<TestJob>) => {
+  const job = event.data;
+  self.postMessage(
+    'lessonId' in job ? await runLesson(job.lessonId, job.code) : await runTests(job.ticketKey, job.files),
+  );
 };

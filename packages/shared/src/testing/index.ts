@@ -1,7 +1,8 @@
 import { transform } from 'sucrase';
 
 import type { TestResult } from '../submission.js';
-import { type Load, TEST_CASES } from './cases.js';
+import { type Load, type TestCase, TEST_CASES } from './cases.js';
+import { LESSON_CASES } from './lessons.js';
 
 /** Turns `./report` imported from `src/a.ts` into `src/report`. */
 function resolve(from: string, request: string): string {
@@ -14,10 +15,10 @@ function resolve(from: string, request: string): string {
 }
 
 /**
- * Runs a ticket's tests against the student's files. This EXECUTES those files, so it
- * must only run in the student's own browser (or a test), never on the server.
+ * Runs tests against a student's files. This EXECUTES those files, so it must only
+ * run in the student's own browser (or a test), never on the server.
  */
-export function runTests(ticketKey: string, files: Record<string, string>): TestResult[] {
+async function runCases(cases: TestCase[], files: Record<string, string>): Promise<TestResult[]> {
   const loaded = new Map<string, { exports: ReturnType<Load> }>();
 
   const load: Load = (path) => {
@@ -39,14 +40,22 @@ export function runTests(ticketKey: string, files: Record<string, string>): Test
     return module.exports;
   };
 
-  return (TEST_CASES[ticketKey] ?? []).map(({ name, run }) => {
+  const results: TestResult[] = [];
+  for (const { name, run } of cases) {
     loaded.clear(); // each test starts fresh
     try {
-      run(load);
-      return { name, passed: true };
+      await run(load);
+      results.push({ name, passed: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      return { name, passed: false, message: message.slice(0, 300) };
+      results.push({ name, passed: false, message: message.slice(0, 300) });
     }
-  });
+  }
+  return results;
 }
+
+export const runTests = (ticketKey: string, files: Record<string, string>) =>
+  runCases(TEST_CASES[ticketKey] ?? [], files);
+
+export const runLesson = (lessonId: string, code: string) =>
+  runCases(LESSON_CASES[lessonId] ?? [], { 'lesson.ts': code });
