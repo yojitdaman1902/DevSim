@@ -1,6 +1,6 @@
 # DevSim
 
-A full-stack TypeScript project. So far you can create an account, log in and see your virtual company.
+A full-stack TypeScript project. So far you can create an account, log in, explore your virtual company and its project, and switch between light and dark themes.
 
 ## Stack
 

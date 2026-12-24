@@ -72,7 +72,7 @@ languages, complex employee management, elaborate gamification, social networkin
 1. Project foundation (done)
 2. (done) Database and authentication: PostgreSQL, Prisma, User/Company/Membership models,
    register, log in, log out, protected routes, auth state
-3. Company dashboard: navigation, membership, project overview
+3. (done) Company dashboard: navigation, membership, project overview
 4. Projects and tickets: models, list, details, assignment and status workflow
 5. Code workspace: Monaco, file explorer, sample repository, editing, persistence
 6. Testing and submission: controlled test engine, results, submission history
@@ -126,6 +126,15 @@ what they create. There is no linter or frontend test yet.
   server-side before it expires.
 - Protected API routes call `requireUserId` (`apps/api/src/auth/session.ts`).
 - Prisma stays on 7.x; Prisma 8 has a different API.
+
+## Frontend structure
+
+- `layout/AppShell.tsx` holds navigation and loads the company once; pages read it with
+  `useCompany()`. Only members can read a company (`GET /api/companies/:slug`).
+- Colors are `light-dark()` tokens in `index.css`; the theme switch only changes
+  `color-scheme`. Keep `build.cssTarget` in `vite.config.ts`, or manual themes break in
+  production.
+- In fetch effects, ignore answers that arrive after cleanup.
 
 Before deploying: set `NODE_ENV=production` (Secure cookie) and configure Express
 `trust proxy`, otherwise all users share one rate limit behind the hosting proxies.
