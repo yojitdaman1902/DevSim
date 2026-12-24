@@ -7,6 +7,7 @@ import { Loading, TicketCard } from '../components/tickets';
 import { Card, ProgressBar } from '../components/ui';
 import { useCompany } from '../layout/useCompany';
 import { useApi } from '../lib/useApi';
+import { FadeIn } from '../motion/Animated';
 
 interface Action {
   eyebrow: string;
@@ -85,6 +86,7 @@ export function DashboardPage() {
       <p className="text-muted text-sm">{company.name}</p>
       <h1 className="mb-6 text-3xl font-semibold tracking-tight">Welcome, {name}</h1>
 
+      <FadeIn>
       <section aria-label="Next step" className="border-link bg-surface rounded-2xl border p-6">
         <p className="text-link text-xs font-semibold tracking-wide uppercase">{action.eyebrow}</p>
         <h2 className="mt-2 text-xl font-semibold tracking-tight">{action.title}</h2>
@@ -97,8 +99,9 @@ export function DashboardPage() {
           <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
         </Link>
       </section>
+      </FadeIn>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-[2fr_1fr]">
+      <FadeIn index={2} className="mt-3 grid gap-3 sm:grid-cols-[2fr_1fr]">
         <Card title="Your progress">
           <div className="space-y-4">
             <ProgressBar label="Tickets completed" value={done.length} total={all.length} />
@@ -115,7 +118,7 @@ export function DashboardPage() {
             See your roadmap
           </Link>
         </Card>
-      </div>
+      </FadeIn>
 
       {done.length > 0 && (
         <>

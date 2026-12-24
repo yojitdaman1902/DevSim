@@ -2,6 +2,7 @@ import { TICKET_STATUSES, type TicketsResponse } from '@devsim/shared';
 
 import { Loading, statusLabels, TicketCard } from '../components/tickets';
 import { PageHeader } from '../components/ui';
+import { FadeIn } from '../motion/Animated';
 import { useApi } from '../lib/useApi';
 
 export function TicketsPage() {
@@ -20,9 +21,11 @@ export function TicketsPage() {
                   {statusLabels[status]} <span className="text-muted font-normal">{tickets.length}</span>
                 </h2>
                 <ul className="space-y-2">
-                  {tickets.map((ticket) => (
+                  {tickets.map((ticket, index) => (
                     <li key={ticket.key}>
-                      <TicketCard ticket={ticket} />
+                      <FadeIn index={index}>
+                        <TicketCard ticket={ticket} />
+                      </FadeIn>
                     </li>
                   ))}
                 </ul>

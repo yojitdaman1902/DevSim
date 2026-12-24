@@ -29,19 +29,6 @@ body {
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .page-enter {
-    animation: page-enter 180ms ease-out;
-  }
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 /* A short pop for moments worth noticing: tests passing, a review approving. */
 @media (prefers-reduced-motion: no-preference) {
   .pop {

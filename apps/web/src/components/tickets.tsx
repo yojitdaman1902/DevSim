@@ -18,7 +18,7 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
   return (
     <Link
       to={`/tickets/${ticket.key}`}
-      className="border-line bg-surface hover:border-link block rounded-xl border p-4 motion-safe:transition-colors"
+      className="border-line bg-surface hover:border-link block rounded-xl border p-4 motion-safe:transition motion-safe:hover:-translate-y-0.5 hover:shadow-md"
     >
       <p className="text-muted text-xs">
         {ticket.key} · {typeLabels[ticket.type]}
@@ -34,8 +34,12 @@ export function Loading({ error }: { error: string | undefined }) {
       {error}
     </p>
   ) : (
-    <p role="status" className="text-muted text-sm">
-      Loading…
-    </p>
+    // Grey shapes where the content will appear.
+    <div role="status" className="space-y-3 motion-safe:animate-pulse">
+      <span className="sr-only">Loading…</span>
+      <div className="bg-line h-7 w-48 rounded-lg" />
+      <div className="bg-line h-28 rounded-xl" />
+      <div className="bg-line h-20 rounded-xl" />
+    </div>
   );
 }

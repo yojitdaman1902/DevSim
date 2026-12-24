@@ -14,6 +14,7 @@ import { Loading } from '../components/tickets';
 import { PageHeader, ProgressBar } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { FadeIn } from '../motion/Animated';
 
 const questions: { name: keyof Profile; label: string; options: [string, string][] }[] = [
   {
@@ -115,7 +116,8 @@ export function RoadmapPage() {
               optional: 'bg-surface border-line text-muted border-dashed',
             }[step.state];
             return (
-              <li key={step.key} className="flex gap-3">
+              <li key={step.key}>
+                <FadeIn index={index} className="flex gap-3">
                 {/* The marker and the line below it draw the path. */}
                 <div className="flex flex-col items-center">
                   <span className={`grid size-8 shrink-0 place-items-center rounded-full border text-xs font-semibold ${marker}`}>
@@ -146,6 +148,7 @@ export function RoadmapPage() {
                     </a>
                   </p>
                 </div>
+                </FadeIn>
               </li>
             );
           })}

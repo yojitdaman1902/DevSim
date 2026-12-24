@@ -68,7 +68,8 @@ features, one refactor).
 
 Out of scope: multiple companies, admin roles, member lists, a separate activity feed,
 multiplayer, a GitHub clone, multiple programming languages, gamification, social features.
-Add animation or the Motion library only when a screen needs it.
+Animations use Motion through `apps/web/src/motion/Animated.tsx`: short, purposeful, and
+off for reduced motion. The one project has no pages of its own.
 
 ## Learner flow
 

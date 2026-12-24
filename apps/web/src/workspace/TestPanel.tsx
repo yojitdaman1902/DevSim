@@ -1,6 +1,8 @@
 import type { TestResult } from '@devsim/shared';
 import { CircleCheck } from 'lucide-react';
 
+import { FadeIn } from '../motion/Animated';
+
 export function TestPanel({ results, error }: { results: TestResult[] | undefined; error: string }) {
   if (!results && !error) return null;
 
@@ -14,11 +16,13 @@ export function TestPanel({ results, error }: { results: TestResult[] | undefine
             {results.filter((result) => result.passed).length} of {results.length} tests passed
           </p>
           <ul className="space-y-1">
-            {results.map((result) => (
+            {results.map((result, index) => (
               <li key={result.name}>
+                <FadeIn index={index}>
                 <span className={result.passed ? 'text-link' : 'text-danger'}>{result.passed ? 'Pass' : 'Fail'}</span>{' '}
                 {result.name}
                 {result.message && <p className="text-muted pl-9 font-mono">{result.message}</p>}
+                </FadeIn>
               </li>
             ))}
           </ul>

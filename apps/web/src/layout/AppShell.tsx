@@ -1,9 +1,11 @@
 import { APP_NAME, type CompanyResponse } from '@devsim/shared';
-import { Award, FolderKanban, GraduationCap, LayoutDashboard, LogOut, Map as MapIcon, Ticket } from 'lucide-react';
+import { Award, GraduationCap, LayoutDashboard, LogOut, Map as MapIcon, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import * as m from 'motion/react-m';
 import { NavLink, Outlet, useLocation } from 'react-router';
 
 import { useAuth } from '../auth/auth-context';
+import { Loading } from '../components/tickets';
 import { api, ApiError } from '../lib/api';
 import { ThemeSwitch } from '../theme/ThemeSwitch';
 import type { Company } from './useCompany';
@@ -13,7 +15,6 @@ const links = [
   { to: '/roadmap', label: 'Roadmap', Icon: MapIcon },
   { to: '/training', label: 'Training', Icon: GraduationCap },
   { to: '/tickets', label: 'Tickets', Icon: Ticket },
-  { to: '/projects', label: 'Projects', Icon: FolderKanban },
   { to: '/passport', label: 'Passport', Icon: Award },
 ];
 
@@ -61,10 +62,16 @@ export function AppShell() {
               key={to}
               to={to}
               end={to === '/'}
-              className="text-muted hover:text-ink aria-[current=page]:bg-line aria-[current=page]:text-ink flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium motion-safe:transition-colors"
+              className="text-muted hover:text-ink aria-[current=page]:text-ink relative flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium motion-safe:transition-colors"
             >
-              <Icon aria-hidden className="size-4" />
-              {label}
+              {({ isActive }) => (
+                <>
+                  {/* One shared highlight that slides to the current page. */}
+                  {isActive && <m.span layoutId="nav" className="bg-line absolute inset-0 rounded-lg" />}
+                  <Icon aria-hidden className="relative size-4" />
+                  <span className="relative">{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -102,14 +109,12 @@ export function AppShell() {
         )}
         {company ? (
           // The key restarts the entry animation on each page.
-          <div key={pathname} className="page-enter">
+          <m.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
             <Outlet context={company} />
-          </div>
+          </m.div>
         ) : (
           !problem && (
-            <p role="status" className="text-muted text-sm">
-              Loading your company…
-            </p>
+            <Loading error={undefined} />
           )
         )}
       </main>

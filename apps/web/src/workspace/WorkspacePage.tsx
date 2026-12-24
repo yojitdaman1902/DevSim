@@ -1,10 +1,12 @@
 import { HELPDESK_FILES, type TicketResponse, type WorkspaceResponse } from '@devsim/shared';
+import { ArrowLeft } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { Loading, statusLabels } from '../components/tickets';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { TypingDots } from '../motion/Animated';
 import { DesktopOnly } from './DesktopOnly';
 import { originalFiles } from './files';
 import { TestPanel } from './TestPanel';
@@ -107,8 +109,8 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
   return (
     <div className="flex h-dvh flex-col">
       <header className="border-line bg-surface flex items-center gap-4 border-b px-4 py-2 text-sm">
-        <Link to={base} className="text-link hover:underline">
-          Back to ticket
+        <Link to={base} aria-label="Back to ticket" title="Back to ticket" className="text-muted hover:text-ink">
+          <ArrowLeft aria-hidden className="size-4" />
         </Link>
         <h1 className="truncate font-medium">
           {ticketKey} · {title}
@@ -116,14 +118,6 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
         <p role="status" className={`ml-auto shrink-0 ${state === 'failed' ? 'text-danger' : 'text-muted'}`}>
           {status === 'IN_PROGRESS' ? saveLabels[state] : `Read only · ${statusLabels[status]}`}
         </p>
-        {status === 'IN_PROGRESS' && !tests.passed && (
-          <span className="text-muted shrink-0 text-xs">Pass all tests to submit</span>
-        )}
-        {status === 'IN_PROGRESS' && (
-          <button type="button" onClick={resetFile} className="text-muted hover:text-ink shrink-0">
-            Reset file
-          </button>
-        )}
         <button
           type="button"
           disabled={tests.running}
@@ -153,14 +147,39 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
           </button>
         )}
       </header>
+      {submitting && (
+        <div className="border-line bg-surface border-b px-4 py-2">
+          <TypingDots label="Your reviewer is reading the code" />
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-danger px-4 py-2 text-sm">
           {error}
         </p>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-[15rem_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-[17rem_1fr]">
         <aside className="border-line bg-surface overflow-y-auto border-r p-3">
+          <h2 className="text-muted mb-2 text-xs font-medium uppercase">Your task</h2>
+          <ul className="list-disc space-y-1 pl-4 text-xs">
+            {criteria.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          {status === 'IN_PROGRESS' && (
+            <p className="text-muted mt-2 text-xs">
+              {tests.passed ? 'All tests pass. You can submit.' : 'When every test passes, you can submit.'}
+            </p>
+          )}
+
+          <div className="mt-5 mb-2 flex items-baseline justify-between">
+            <h2 className="text-muted text-xs font-medium uppercase">Files</h2>
+            {status === 'IN_PROGRESS' && (
+              <button type="button" onClick={resetFile} className="text-muted hover:text-ink text-xs">
+                Reset file
+              </button>
+            )}
+          </div>
           <nav aria-label="Files">
             {HELPDESK_FILES.map((file) => (
               <button
@@ -168,18 +187,12 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
                 type="button"
                 aria-current={file === path}
                 onClick={() => setPath(file)}
-                className="text-muted hover:text-ink aria-[current=true]:bg-line aria-[current=true]:text-ink block w-full rounded-md px-2 py-1 text-left font-mono text-xs"
+                className="text-muted hover:text-ink aria-[current=true]:bg-line aria-[current=true]:text-ink block w-full rounded-md px-2 py-1 text-left font-mono text-xs motion-safe:transition-colors"
               >
                 {file}
               </button>
             ))}
           </nav>
-          <h2 className="text-muted mt-5 mb-2 text-xs font-medium uppercase">Done when</h2>
-          <ul className="list-disc space-y-1 pl-4 text-xs">
-            {criteria.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
         </aside>
         <div className="flex min-h-0 min-w-0 flex-col">
           <div className="min-h-0 flex-1">

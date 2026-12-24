@@ -1,7 +1,5 @@
+import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
-
-import type { Company } from '../layout/useCompany';
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -18,27 +16,6 @@ export function Card({ title, children }: { title: string; children: ReactNode }
       <h2 className="text-muted mb-2 text-xs font-medium tracking-wide uppercase">{title}</h2>
       {children}
     </section>
-  );
-}
-
-export function ProjectList({ projects }: { projects: Company['projects'] }) {
-  if (projects.length === 0) {
-    return <p className="text-muted text-sm">No projects yet.</p>;
-  }
-  return (
-    <ul className="space-y-3">
-      {projects.map((project) => (
-        <li key={project.slug}>
-          <Link
-            to={`/projects/${project.slug}`}
-            className="border-line bg-surface hover:border-link block rounded-xl border p-5 motion-safe:transition-colors"
-          >
-            <p className="font-medium">{project.name}</p>
-            <p className="text-muted mt-1 text-sm">{project.description}</p>
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -59,9 +36,11 @@ export function ProgressBar({ label, value, total }: { label: string; value: num
         aria-valuemax={total}
         className="bg-line h-2 overflow-hidden rounded-full"
       >
-        <div
-          className="bg-accent h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
-          style={{ width: `${total ? (value / total) * 100 : 0}%` }}
+        <m.div
+          className="bg-accent h-full origin-left rounded-full"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: total ? value / total : 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
         />
       </div>
     </div>

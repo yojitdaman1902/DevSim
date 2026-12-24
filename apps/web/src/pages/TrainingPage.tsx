@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Loading } from '../components/tickets';
 import { PageHeader, ProgressBar } from '../components/ui';
 import { useApi } from '../lib/useApi';
+import { FadeIn } from '../motion/Animated';
 
 export function TrainingPage() {
   const { data, error } = useApi<TrainingResponse>('/training');
@@ -25,7 +26,8 @@ export function TrainingPage() {
           const open = index === 0 || data.lessons[index - 1]?.passed;
           const label = `${index + 1}. ${lesson.title}`;
           return (
-            <li key={lesson.id} className="border-line bg-surface flex items-center justify-between rounded-xl border p-4 text-sm">
+            <li key={lesson.id}>
+              <FadeIn index={index} className="border-line bg-surface flex items-center justify-between rounded-xl border p-4 text-sm">
               {open ? (
                 <Link to={`/training/${lesson.id}`} className="text-link font-medium hover:underline">
                   {label}
@@ -34,6 +36,7 @@ export function TrainingPage() {
                 <span className="text-muted">{label}</span>
               )}
               <span className="text-muted">{done ? 'Passed' : open ? 'Open' : 'Locked'}</span>
+              </FadeIn>
             </li>
           );
         })}

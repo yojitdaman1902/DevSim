@@ -1,131 +1,168 @@
 import {
-  canMoveTicket,
   type ReviewResponse,
   type SubmissionsResponse,
   TICKET_STATUSES,
   type TicketResponse,
   type TicketStatus,
 } from '@devsim/shared';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import { ReviewCard } from '../components/ReviewCard';
 import { Loading, statusLabels, typeLabels } from '../components/tickets';
-import { Card, PageHeader } from '../components/ui';
+import { Card } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { FadeIn, TypingDots } from '../motion/Animated';
+
+const primary = 'bg-accent hover:bg-accent-hover block w-full rounded-lg px-4 py-2 text-center text-sm font-medium text-white disabled:opacity-60';
+const secondary = 'text-muted hover:text-ink block w-full text-center text-sm disabled:opacity-60';
+
+function Steps({ status }: { status: TicketStatus }) {
+  const current = TICKET_STATUSES.indexOf(status);
+
+  return (
+    <ol aria-label="Ticket progress" className="mt-5 flex gap-2">
+      {TICKET_STATUSES.map((step, index) => {
+        const reached = index < current || status === 'DONE';
+        return (
+          <li key={step} aria-current={index === current ? 'step' : undefined} className="flex-1">
+            <div className={`h-1.5 rounded-full ${reached || index === current ? 'bg-accent' : 'bg-line'}`} />
+            <p className={`mt-1.5 flex items-center gap-1 text-xs ${index === current ? 'font-semibold' : 'text-muted'}`}>
+              {reached && <Check aria-hidden className="size-3" />}
+              {statusLabels[step]}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export function TicketPage() {
   const { key = '' } = useParams();
-  const { data, error, setData } = useApi<TicketResponse>(`/tickets/${encodeURIComponent(key)}`);
-  const history = useApi<SubmissionsResponse>(`/tickets/${encodeURIComponent(key)}/submissions`);
-  const review = useApi<ReviewResponse>(`/tickets/${encodeURIComponent(key)}/review`);
-  const [moveError, setMoveError] = useState('');
-  const [pending, setPending] = useState(false);
+  const path = `/tickets/${encodeURIComponent(key)}`;
+  const { data, error, setData } = useApi<TicketResponse>(path);
+  const history = useApi<SubmissionsResponse>(`${path}/submissions`);
+  const review = useApi<ReviewResponse>(`${path}/review`);
+  const navigate = useNavigate();
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState<'moving' | 'reviewing'>();
 
-  if (!data) {
-    return <Loading error={error} />;
-  }
+  if (!data) return <Loading error={error} />;
   const { ticket } = data;
-  const moves = TICKET_STATUSES.filter((status) => canMoveTicket(ticket.status, status));
+  const code = `/tickets/${ticket.key}/code`;
 
-  async function move(status: TicketStatus) {
-    setPending(true);
-    setMoveError('');
+  async function run(kind: 'moving' | 'reviewing', work: () => Promise<void>) {
+    setBusy(kind);
+    setProblem('');
     try {
-      const options = { method: 'PATCH', body: { status } } as const;
-      setData(await api<TicketResponse>(`/tickets/${ticket.key}/status`, options));
+      await work();
     } catch (reason) {
-      setMoveError(reason instanceof Error ? reason.message : 'Could not move the ticket');
+      setProblem(reason instanceof Error ? reason.message : 'Something went wrong');
     }
-    setPending(false);
+    setBusy(undefined);
   }
 
-  async function requestReview() {
-    setPending(true);
-    setMoveError('');
-    try {
-      const path = `/tickets/${ticket.key}`;
-      review.setData(await api<ReviewResponse>(`${path}/review`, { method: 'POST' }));
-      setData(await api<TicketResponse>(path));
-    } catch (reason) {
-      setMoveError(reason instanceof Error ? reason.message : 'Could not get a review');
-    }
-    setPending(false);
-  }
+  const move = async (status: TicketStatus) =>
+    setData(await api<TicketResponse>(`${path}/status`, { method: 'PATCH', body: { status } }));
+
+  const requestReview = async () => {
+    review.setData(await api<ReviewResponse>(`${path}/review`, { method: 'POST' }));
+    setData(await api<TicketResponse>(path));
+  };
 
   return (
     <>
       <Link to="/tickets" className="text-link text-sm hover:underline">
         Back to the board
       </Link>
-      <div className="mt-3">
-        <PageHeader title={ticket.title}>
-          {ticket.key} · {typeLabels[ticket.type]} · {ticket.project.name}
-        </PageHeader>
-      </div>
+      <p className="text-muted mt-4 text-sm">
+        {ticket.key} · {typeLabels[ticket.type]} · {ticket.project.name}
+      </p>
+      <h1 className="text-2xl font-semibold tracking-tight">{ticket.title}</h1>
+      <Steps status={ticket.status} />
 
-      <div className="space-y-3">
-        <Card title="Status">
-          <p className="font-medium">{statusLabels[ticket.status]}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {moves.map((status) => (
-              <button
-                key={status}
-                type="button"
-                disabled={pending}
-                onClick={() => void move(status)}
-                className="border-line hover:border-link rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-60"
-              >
-                Move to {statusLabels[status]}
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        {/* The action comes first on small screens, and sits beside the text on large ones. */}
+        <aside className="border-line bg-surface space-y-3 rounded-xl border p-4 lg:sticky lg:top-6 lg:order-last">
+          {busy === 'reviewing' && <TypingDots label="Your reviewer is reading the code" />}
+
+          {ticket.status === 'TODO' && (
+            <button
+              type="button"
+              disabled={Boolean(busy)}
+              className={primary}
+              onClick={() => void run('moving', async () => {
+                await move('IN_PROGRESS');
+                await navigate(code);
+              })}
+            >
+              Start working
+            </button>
+          )}
+          {ticket.status === 'IN_PROGRESS' && (
+            <>
+              <Link to={code} className={primary}>
+                Open the code
+              </Link>
+              <button type="button" disabled={Boolean(busy)} className={secondary} onClick={() => void run('moving', () => move('TODO'))}>
+                Put back to To do
               </button>
-            ))}
-            {ticket.status === 'IN_REVIEW' && (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => void requestReview()}
-                className="bg-accent hover:bg-accent-hover rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
-              >
-                {pending ? 'Reviewing…' : 'Get review'}
+            </>
+          )}
+          {ticket.status === 'IN_REVIEW' && (
+            <>
+              <button type="button" disabled={Boolean(busy)} className={primary} onClick={() => void run('reviewing', requestReview)}>
+                Get review
               </button>
-            )}
-          </div>
-          {moveError && (
-            <p role="alert" className="text-danger mt-2 text-sm">
-              {moveError}
+              <button type="button" disabled={Boolean(busy)} className={secondary} onClick={() => void run('moving', () => move('IN_PROGRESS'))}>
+                Make changes first
+              </button>
+            </>
+          )}
+          {(ticket.status === 'TODO' || ticket.status === 'DONE') && (
+            <Link to={code} className={ticket.status === 'DONE' ? primary : secondary}>
+              {ticket.status === 'DONE' ? 'View your code' : 'Look at the code first'}
+            </Link>
+          )}
+          {problem && (
+            <p role="alert" className="text-danger text-sm">
+              {problem}
             </p>
           )}
-        </Card>
-        <Link
-          to={`/tickets/${ticket.key}/code`}
-          className="bg-accent hover:bg-accent-hover inline-block rounded-lg px-4 py-2 text-sm font-medium text-white"
-        >
-          Open the code
-        </Link>
-        {review.data?.review && <ReviewCard review={review.data.review} />}
-        {history.data && history.data.submissions.length > 0 && (
-          <Card title="Submissions">
-            <ul className="space-y-1 text-sm">
-              {history.data.submissions.map((item) => (
-                <li key={item.id}>
-                  {new Date(item.createdAt).toLocaleString()} · {item.tests} tests passed (run in your
-                  browser, unverified)
-                </li>
+        </aside>
+
+        <div className="space-y-3">
+          {review.data?.review && (
+            <FadeIn>
+              <ReviewCard review={review.data.review} />
+            </FadeIn>
+          )}
+          <Card title="Problem">
+            <p className="text-sm">{ticket.description}</p>
+          </Card>
+          <Card title="Done when">
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              {ticket.criteria.map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </Card>
-        )}
-        <Card title="Problem">
-          <p className="text-sm">{ticket.description}</p>
-        </Card>
-        <Card title="Done when">
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            {ticket.criteria.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </Card>
+          {history.data && history.data.submissions.length > 0 && (
+            <Card title="Submissions">
+              <ul className="space-y-1 text-sm">
+                {history.data.submissions.map((item) => (
+                  <li key={item.id}>
+                    {new Date(item.createdAt).toLocaleString()} · {item.tests} tests passed (run in your browser,
+                    unverified)
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </div>
       </div>
     </>
   );
