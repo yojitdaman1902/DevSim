@@ -1,9 +1,11 @@
 import {
   canMoveTicket,
   moveTicketSchema,
+  saveFileSchema,
   type Ticket,
   type TicketResponse,
   type TicketsResponse,
+  type WorkspaceResponse,
 } from '@devsim/shared';
 import { Router } from 'express';
 
@@ -74,4 +76,29 @@ ticketsRouter.patch('/:key/status', async (req, res) => {
     update: { status },
   });
   res.json({ ticket: { ...ticket, status } } satisfies TicketResponse);
+});
+
+ticketsRouter.get('/:key/files', async (req, res) => {
+  const userId = await requireUserId(req);
+  const { id: ticketId } = await findTicket(userId, req.params.key);
+  const rows = await prisma.workspaceFile.findMany({ where: { userId, ticketId } });
+  const files = Object.fromEntries(rows.map((row) => [row.path, row.content]));
+  res.json({ files } satisfies WorkspaceResponse);
+});
+
+ticketsRouter.put('/:key/files', async (req, res) => {
+  const userId = await requireUserId(req);
+  const { path, content } = parseBody(saveFileSchema, req.body);
+  const { id: ticketId, ticket } = await findTicket(userId, req.params.key);
+
+  // Work that has been handed in must not change underneath the reviewer.
+  if (ticket.status !== 'IN_PROGRESS') {
+    throw new HttpError(409, 'Move the ticket to In progress to edit its files');
+  }
+  await prisma.workspaceFile.upsert({
+    where: { userId_ticketId_path: { userId, ticketId, path } },
+    create: { userId, ticketId, path, content },
+    update: { content },
+  });
+  res.status(204).end();
 });

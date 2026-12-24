@@ -1,11 +1,12 @@
 // Runs against the database in DATABASE_URL and deletes only the account it creates.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 
-import type { TicketResponse, TicketsResponse } from '@devsim/shared';
+import { HELPDESK_FILES, type TicketResponse, type TicketsResponse } from '@devsim/shared';
 
 import { app } from '../src/app.js';
 import { prisma } from '../src/db.js';
@@ -60,6 +61,29 @@ test('an allowed move is saved', async () => {
   const response = await fetch(`${base}/tickets/HD-2`, { headers: { Cookie: cookie } });
   const { ticket } = (await response.json()) as TicketResponse;
   assert.equal(ticket.status, 'IN_PROGRESS');
+});
+
+test('files are saved only while the ticket is in progress', async () => {
+  const save = (key: string, path: string) =>
+    fetch(`${base}/tickets/${key}/files`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ path, content: 'changed' }),
+    });
+
+  assert.equal((await save('HD-3', 'src/dates.ts')).status, 409);
+  assert.equal((await move('HD-3', 'IN_PROGRESS')).status, 200);
+  assert.equal((await save('HD-3', '../../secrets')).status, 400);
+  assert.equal((await save('HD-3', 'src/dates.ts')).status, 204);
+
+  const response = await fetch(`${base}/tickets/HD-3/files`, { headers: { Cookie: cookie } });
+  assert.deepEqual(await response.json(), { files: { 'src/dates.ts': 'changed' } });
+});
+
+test('the file list matches the sample project', () => {
+  const root = new URL('../../../samples/helpdesk/', import.meta.url);
+  const onDisk = readdirSync(new URL('src/', root)).map((name) => `src/${name}`);
+  assert.deepEqual([...HELPDESK_FILES].sort(), ['README.md', ...onDisk].sort());
 });
 
 test('a student cannot mark a ticket done', async () => {

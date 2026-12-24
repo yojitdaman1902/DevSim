@@ -21,6 +21,7 @@ model User {
   updatedAt    DateTime     @updatedAt
   memberships  Membership[]
   tickets      TicketProgress[]
+  files        WorkspaceFile[]
 }
 
 model Company {
@@ -87,6 +88,7 @@ model Ticket {
   createdAt   DateTime         @default(now())
   project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   progress    TicketProgress[]
+  files       WorkspaceFile[]
 }
 
 /// One student's own progress on a ticket. No row means TODO.
@@ -99,4 +101,17 @@ model TicketProgress {
   ticket    Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@id([userId, ticketId])
+}
+
+/// A file a student has changed while working on a ticket.
+model WorkspaceFile {
+  userId    String
+  ticketId  String
+  path      String
+  content   String
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@id([userId, ticketId, path])
 }

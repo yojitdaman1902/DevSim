@@ -13,7 +13,7 @@
     "dev:api": "pnpm build:shared && pnpm --filter \"@devsim/api...\" --parallel dev",
     "build": "pnpm -r build",
     "build:shared": "pnpm --filter @devsim/shared build",
-    "typecheck": "pnpm build:shared && pnpm -r typecheck",
+    "typecheck": "pnpm build:shared && tsc -p samples/helpdesk && pnpm -r typecheck",
     "test": "pnpm build:shared && pnpm -r test",
     "lint": "eslint ."
   },

@@ -2,6 +2,7 @@ export * from './auth.js';
 export * from './company.js';
 export * from './ticket.js';
 export * from './ticket-status.js';
+export * from './workspace.js';
 
 /** Product name, shown by the web app and reported by the API. */
 export const APP_NAME = 'DevSim';
