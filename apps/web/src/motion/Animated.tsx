@@ -1,4 +1,4 @@
-import { LazyMotion, MotionConfig } from 'motion/react';
+import { LazyMotion, MotionConfig, useScroll, useTransform } from 'motion/react';
 import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
 
@@ -52,5 +52,42 @@ export function TypingDots({ label }: { label: string }) {
       </span>
       {label}
     </p>
+  );
+}
+
+/** A heading whose words rise and come into focus one after another. */
+export function WordReveal({ text }: { text: string }) {
+  return (
+    <>
+      {/* Screen readers get the sentence in one piece. */}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {text.split(' ').map((word, index) => (
+          <m.span
+            key={index}
+            className="mr-[0.25em] inline-block"
+            initial={{ opacity: 0, y: '0.5em', filter: 'blur(10px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.45, delay: Math.min(index, 10) * 0.06 }}
+          >
+            {word}
+          </m.span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+/** A thin line showing how far down the page you are. */
+export function ScrollProgress() {
+  const { scrollY, scrollYProgress } = useScroll();
+  // Hidden until scrolled: a page that does not scroll would otherwise show a full line.
+  const opacity = useTransform(scrollY, [0, 20], [0, 1]);
+  return (
+    <m.div
+      aria-hidden
+      style={{ scaleX: scrollYProgress, opacity }}
+      className="bg-accent fixed inset-x-0 top-0 z-50 h-1 origin-left"
+    />
   );
 }

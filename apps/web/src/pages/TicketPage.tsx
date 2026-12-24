@@ -14,7 +14,7 @@ import { Loading, statusLabels, TicketLabel } from '../components/tickets';
 import { Card } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
-import { FadeIn, TypingDots } from '../motion/Animated';
+import { FadeIn, TypingDots, WordReveal } from '../motion/Animated';
 
 const primary = 'bg-accent hover:bg-accent-hover block w-full rounded-lg px-4 py-2 text-center text-sm font-medium text-white disabled:opacity-60';
 const secondary = 'text-muted hover:text-ink block w-full text-center text-sm disabled:opacity-60';
@@ -82,7 +82,9 @@ export function TicketPage() {
         <TicketLabel ticket={ticket} />
         <span>{ticket.project.name}</span>
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">{ticket.title}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        <WordReveal key={ticket.key} text={ticket.title} />
+      </h1>
       <Steps status={ticket.status} />
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">

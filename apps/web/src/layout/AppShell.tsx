@@ -8,6 +8,7 @@ import { useAuth } from '../auth/auth-context';
 import { Logo } from '../components/Logo';
 import { Loading } from '../components/tickets';
 import { api, ApiError } from '../lib/api';
+import { ScrollProgress } from '../motion/Animated';
 import { ThemeSwitch } from '../theme/ThemeSwitch';
 import type { Company } from './useCompany';
 
@@ -54,6 +55,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+      <ScrollProgress />
       <header className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 border-b p-4 md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:border-r md:border-b-0">
         <div className="px-2">
           <Logo />

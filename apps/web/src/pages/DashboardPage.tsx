@@ -16,7 +16,7 @@ import { Loading, TicketLabel } from '../components/tickets';
 import { Card, ProgressBar } from '../components/ui';
 import { useCompany } from '../layout/useCompany';
 import { useApi } from '../lib/useApi';
-import { FadeIn } from '../motion/Animated';
+import { FadeIn, Reveal, WordReveal } from '../motion/Animated';
 
 interface Action {
   message: string;
@@ -76,13 +76,18 @@ export function DashboardPage() {
   return (
     <>
       <p className="text-muted font-mono text-xs uppercase">{company.name}</p>
-      <h1 className="mb-6 text-3xl font-semibold tracking-tight">Welcome, {name}</h1>
+      <h1 className="mb-6 text-4xl font-semibold tracking-tight">
+        <WordReveal text={`Welcome, ${name}`} />
+      </h1>
 
       <FadeIn>
         <section
           aria-label="Next step"
-          className="border-link/40 bg-surface from-accent/15 rounded-2xl border bg-linear-to-br to-transparent p-6"
+          className="border-link/40 bg-surface relative isolate overflow-hidden rounded-2xl border p-6"
         >
+          {/* Slow colour drifting behind Maya's message. */}
+          <span aria-hidden className="blob -top-24 -left-16 -z-10 size-72 bg-indigo-500/25" />
+          <span aria-hidden className="blob -right-16 -bottom-28 -z-10 size-72 bg-fuchsia-500/20" />
           <TechLead role="Tech Lead">
             <p className="mt-1 text-sm">{action.message}</p>
             {action.ticket && (
@@ -103,7 +108,7 @@ export function DashboardPage() {
         </section>
       </FadeIn>
 
-      <FadeIn index={2} className="mt-3 grid gap-3 md:grid-cols-2">
+      <Reveal className="mt-3 grid gap-3 md:grid-cols-2">
         <Card title="Your progress">
           <div className="flex items-center gap-5">
             <ProgressRing value={done} total={all.length} label="tickets completed" />
@@ -151,7 +156,7 @@ export function DashboardPage() {
             })}
           </ul>
         </Card>
-      </FadeIn>
+      </Reveal>
     </>
   );
 }

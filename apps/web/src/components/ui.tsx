@@ -1,10 +1,15 @@
 import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
 
+import { WordReveal } from '../motion/Animated';
+
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="mb-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        {/* The key replays the animation when the title changes. */}
+        <WordReveal key={title} text={title} />
+      </h1>
       {children && <p className="text-muted mt-1 max-w-prose text-sm">{children}</p>}
     </header>
   );

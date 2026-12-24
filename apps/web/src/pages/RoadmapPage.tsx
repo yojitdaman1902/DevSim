@@ -14,7 +14,7 @@ import { Loading } from '../components/tickets';
 import { PageHeader, ProgressBar } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
-import { FadeIn } from '../motion/Animated';
+import { Reveal } from '../motion/Animated';
 
 const questions: { name: keyof Profile; label: string; options: [string, string][] }[] = [
   {
@@ -103,6 +103,7 @@ export function RoadmapPage() {
       </div>
 
       {!tickets.data && <Loading error={tickets.error} />}
+      {/* Each card sticks a little lower than the one before, so they pile up as you scroll. */}
       <ol>
         {tickets.data &&
           plan.steps.map((step, index) => {
@@ -111,44 +112,40 @@ export function RoadmapPage() {
             if (!ticket || !guide) return null;
             const marker = {
               done: 'bg-success border-success text-canvas',
-              next: 'bg-surface border-link text-link border-2',
-              later: 'bg-surface border-line text-muted',
-              optional: 'bg-surface border-line text-muted border-dashed',
+              next: 'border-link text-link border-2',
+              later: 'border-line text-muted',
+              optional: 'border-line text-muted border-dashed',
             }[step.state];
             return (
-              <li key={step.key}>
-                <FadeIn index={index} className="flex gap-3">
-                {/* The marker and the line below it draw the path. */}
-                <div className="flex flex-col items-center">
-                  <span className={`grid size-8 shrink-0 place-items-center rounded-full border text-xs font-semibold ${marker}`}>
-                    {step.state === 'done' ? <Check aria-hidden className="size-4" /> : index + 1}
-                  </span>
-                  {index < plan.steps.length - 1 && <span aria-hidden className="bg-line w-px flex-1" />}
-                </div>
-                <div
-                  className={`bg-surface mb-3 flex-1 rounded-xl border p-4 text-sm ${step.state === 'next' ? 'border-link shadow-sm' : 'border-line'}`}
+              <li key={step.key} className="sticky pb-4" style={{ top: `${1 + index * 0.35}rem` }}>
+                <Reveal
+                  className={`bg-surface flex min-h-28 items-center gap-4 rounded-2xl border p-5 text-sm shadow-[0_-8px_24px_-14px_rgb(0_0_0/0.3)] ${step.state === 'next' ? 'border-link' : 'border-line'}`}
                 >
-                  <div className="flex justify-between gap-3">
-                    <Link to={`/tickets/${step.key}`} className="font-medium hover:underline">
-                      {ticket.title}
-                    </Link>
-                    <span className={`shrink-0 ${step.state === 'next' ? 'text-link font-medium' : 'text-muted'}`}>
-                      {stateLabels[step.state]}
-                    </span>
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-full border font-semibold ${marker}`}>
+                    {step.state === 'done' ? <Check aria-hidden className="size-5" /> : index + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between gap-3">
+                      <Link to={`/tickets/${step.key}`} className="text-base font-semibold hover:underline">
+                        {ticket.title}
+                      </Link>
+                      <span className={`shrink-0 ${step.state === 'next' ? 'text-link font-medium' : 'text-muted'}`}>
+                        {stateLabels[step.state]}
+                      </span>
+                    </div>
+                    <p className="text-muted mt-1">
+                      {guide.skill}: {guide.tip}{' '}
+                      <a
+                        href={LESSONS.find((lesson) => lesson.id === guide.lesson)?.reading}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-link hover:underline"
+                      >
+                        Read first
+                      </a>
+                    </p>
                   </div>
-                  <p className="text-muted mt-1">
-                    {guide.skill}: {guide.tip}{' '}
-                    <a
-                      href={LESSONS.find((lesson) => lesson.id === guide.lesson)?.reading}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-link hover:underline"
-                    >
-                      Read first
-                    </a>
-                  </p>
-                </div>
-                </FadeIn>
+                </Reveal>
               </li>
             );
           })}

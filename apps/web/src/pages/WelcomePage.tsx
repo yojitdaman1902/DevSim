@@ -1,4 +1,3 @@
-import { useScroll } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Navigate } from 'react-router';
 
@@ -10,17 +9,9 @@ import { useAuth } from '../auth/auth-context';
 import { DemoButton } from '../components/DemoButton';
 import { Intro } from '../components/landing/Intro';
 import { Steps } from '../components/landing/Steps';
-import { Reveal } from '../motion/Animated';
+import { Reveal, ScrollProgress } from '../motion/Animated';
 import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { useIsDark } from '../workspace/useIsDark';
-
-/** A thin line showing how far down the page you are. */
-function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  return (
-    <m.div aria-hidden style={{ scaleX: scrollYProgress }} className="bg-accent fixed inset-x-0 top-0 z-50 h-1 origin-left" />
-  );
-}
 
 function Screenshot({ src, alt }: { src: string; alt: string }) {
   return (
