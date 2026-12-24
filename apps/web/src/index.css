@@ -1,18 +1,30 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* Semantic colors: each has a light and a dark value, chosen by the system theme. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --color-canvas: light-dark(#fafafa, #0c0c0e);
+  --color-surface: light-dark(#ffffff, #151518);
+  --color-line: light-dark(#e4e4e7, #2a2a30);
+  --color-ink: light-dark(#18181b, #ededef);
+  --color-muted: light-dark(#63636b, #a1a1aa);
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-link: light-dark(#4338ca, #a5b4fc);
+  --color-danger: light-dark(#b91c1c, #fca5a5);
+}
+
 :root {
-  /* light-dark() follows the operating system's theme. */
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  color: light-dark(#171717, #ededed);
-  background: light-dark(#ffffff, #0a0a0a);
 }
 
 body {
-  margin: 0;
+  @apply bg-canvas text-ink font-sans antialiased;
 }
 
-main {
-  display: grid;
-  place-content: center;
-  min-height: 100dvh;
-  text-align: center;
+:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
 }
