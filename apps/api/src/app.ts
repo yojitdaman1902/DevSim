@@ -4,11 +4,13 @@ import express from 'express';
 
 import { authRouter } from './auth/routes.js';
 import { companiesRouter } from './companies/routes.js';
+import { env } from './env.js';
 import { errorHandler, notFound } from './http/errors.js';
 
 export const app = express();
 
 app.disable('x-powered-by');
+app.set('trust proxy', env.TRUST_PROXY_HOPS);
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 

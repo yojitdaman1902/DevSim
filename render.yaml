@@ -1,0 +1,24 @@
+# Render blueprint for the API. The web app is hosted on Vercel.
+services:
+  - type: web
+    name: devsim-api
+    runtime: node
+    plan: free
+    region: singapore # same region as the Neon database
+    # --prod=false keeps the build tools, which NODE_ENV=production would skip.
+    buildCommand: >-
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm --filter @devsim/shared build &&
+      pnpm --filter @devsim/api build &&
+      pnpm --filter @devsim/api db:deploy
+    startCommand: pnpm --filter @devsim/api start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # entered in the Render dashboard, never committed
+      - key: JWT_SECRET
+        generateValue: true

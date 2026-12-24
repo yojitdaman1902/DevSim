@@ -20,13 +20,17 @@ function savedTheme(): Theme {
   }
 }
 
+// Every color uses light-dark(), so changing color-scheme is all it takes.
+function applyTheme(theme: Theme) {
+  document.documentElement.style.colorScheme = theme === 'system' ? '' : theme;
+}
+
 export function ThemeSwitch() {
   const [theme, setTheme] = useState(savedTheme);
 
   function choose(next: Theme) {
     setTheme(next);
-    // Every color uses light-dark(), so changing color-scheme is all it takes.
-    document.documentElement.style.colorScheme = next === 'system' ? '' : next;
+    applyTheme(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
