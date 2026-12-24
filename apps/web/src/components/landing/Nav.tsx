@@ -21,9 +21,6 @@ export function Nav() {
         <span className="mr-2">
           <Logo />
         </span>
-        <a href="#try" className={link}>
-          Try a ticket
-        </a>
         <a href="#how" className={link}>
           How it works
         </a>

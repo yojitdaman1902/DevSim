@@ -1,4 +1,3 @@
-import { APP_NAME } from '@devsim/shared';
 import { useScroll, useTransform } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useRef } from 'react';
@@ -10,12 +9,10 @@ import passportDark from '../assets/passport-dark.png';
 import passportLight from '../assets/passport-light.png';
 import { useAuth } from '../auth/auth-context';
 import { DemoButton } from '../components/DemoButton';
-import { Doodle } from '../components/landing/Doodles';
 import { Hero } from '../components/landing/Hero';
 import { Nav } from '../components/landing/Nav';
 import { Statement } from '../components/landing/Statement';
 import { Steps } from '../components/landing/Steps';
-import { TryTicket } from '../components/landing/TryTicket';
 import { Reveal, ScrollProgress } from '../motion/Animated';
 import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { useIsDark } from '../workspace/useIsDark';
@@ -31,12 +28,12 @@ const TICKETS = [
 /** The backlog sliding past. The list is repeated so the loop has no gap. */
 function Backlog() {
   return (
-    <div aria-hidden className="bg-accent overflow-hidden py-4 text-[#fffaf1]">
+    <div aria-hidden className="bg-accent overflow-hidden py-4 text-white">
       <div className="marquee">
         {[...TICKETS, ...TICKETS].map((title, index) => (
-          <span key={index} className="flex shrink-0 items-center gap-8 pr-8 font-serif text-2xl italic">
+          <span key={index} className="flex shrink-0 items-center gap-8 pr-8 font-mono text-base">
             {title}
-            <span className="not-italic">✳</span>
+            <span>{'/'}</span>
           </span>
         ))}
       </div>
@@ -58,8 +55,8 @@ function Evidence({ dark }: { dark: boolean }) {
     <section ref={ref} id="passport" className="bg-mint scroll-mt-10 overflow-hidden px-4 py-24">
       <div className="mx-auto max-w-5xl">
         <Reveal className="mb-12 text-center">
-          <h2 className="text-4xl font-medium sm:text-7xl">
-            Evidence, <em>not certificates.</em>
+          <h2 className="text-4xl font-extrabold sm:text-6xl">
+            Evidence, not certificates.
           </h2>
           <p className="mx-auto mt-4 max-w-lg">A recruiter sees the change you made and the review it received.</p>
         </Reveal>
@@ -84,31 +81,20 @@ export function WelcomePage() {
         <Hero />
         <Backlog />
         <Statement />
-        <TryTicket />
         <Steps />
         <Evidence dark={dark} />
 
-        <section className="bg-accent relative overflow-hidden px-4 py-32 text-center text-[#fffaf1]">
-          <Doodle name="plane" className="absolute top-12 left-[12%] w-20" />
-          <Doodle name="spark" className="absolute right-[14%] bottom-14 w-14" />
+        <section className="bg-accent relative overflow-hidden px-4 py-24 text-center text-white">
           <Reveal>
-            <h2 className="mb-8 text-5xl font-medium sm:text-8xl">
-              Your first ticket <br />
-              <em>is waiting.</em>
-            </h2>
+            <h2 className="mb-8 text-4xl font-extrabold sm:text-6xl">Your first ticket is waiting.</h2>
             <DemoButton inverted />
           </Reveal>
         </section>
       </main>
 
-      <footer className="overflow-hidden px-4 pt-10 text-center">
-        <div className="text-muted mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 text-sm">
-          <span>Built by a student, for students.</span>
-          <ThemeSwitch />
-        </div>
-        <p aria-hidden className="text-accent mt-4 -mb-[0.22em] font-serif text-[24vw] leading-none font-black tracking-tighter select-none">
-          {APP_NAME}.
-        </p>
+      <footer className="text-muted mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm">
+        <span>Built by a student, for students.</span>
+        <ThemeSwitch />
       </footer>
     </>
   );

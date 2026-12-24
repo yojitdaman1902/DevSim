@@ -4,7 +4,7 @@ import { useAuth } from '../auth/auth-context';
 
 export function DemoButton({ inverted = false }: { inverted?: boolean }) {
   const colors = inverted
-    ? 'bg-[#fffaf1] text-[#1b2140] hover:bg-white'
+    ? 'bg-white text-[#161a33] hover:bg-white/90'
     : 'bg-accent hover:bg-accent-hover text-white';
   const { tryDemo } = useAuth();
   const [pending, setPending] = useState(false);
@@ -27,7 +27,7 @@ export function DemoButton({ inverted = false }: { inverted?: boolean }) {
         type="button"
         disabled={pending}
         onClick={() => void start()}
-        className={`rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-black/10 motion-safe:transition motion-safe:hover:-translate-y-0.5 motion-safe:hover:rotate-[-1deg] disabled:opacity-60 ${colors}`}
+        className={`rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-black/10 motion-safe:transition motion-safe:hover:-translate-y-0.5 disabled:opacity-60 ${colors}`}
       >
         {pending ? 'Preparing the demo…' : 'Try the demo, no sign-up'}
       </button>

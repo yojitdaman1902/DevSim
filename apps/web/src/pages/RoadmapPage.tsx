@@ -103,7 +103,6 @@ export function RoadmapPage() {
       </div>
 
       {!tickets.data && <Loading error={tickets.error} />}
-      {/* Each card sticks a little lower than the one before, so they pile up as you scroll. */}
       <ol>
         {tickets.data &&
           plan.steps.map((step, index) => {
@@ -117,9 +116,9 @@ export function RoadmapPage() {
               optional: 'border-line text-muted border-dashed',
             }[step.state];
             return (
-              <li key={step.key} className="sticky pb-4" style={{ top: `${1 + index * 0.35}rem` }}>
+              <li key={step.key} className="pb-3">
                 <Reveal
-                  className={`bg-surface flex min-h-28 items-center gap-4 rounded-2xl border p-5 text-sm shadow-[0_-8px_24px_-14px_rgb(0_0_0/0.3)] ${step.state === 'next' ? 'border-link' : 'border-line'}`}
+                  className={`bg-surface flex items-center gap-4 rounded-xl border p-4 text-sm ${step.state === 'next' ? 'border-link' : 'border-line'}`}
                 >
                   <span className={`grid size-10 shrink-0 place-items-center rounded-full border font-semibold ${marker}`}>
                     {step.state === 'done' ? <Check aria-hidden className="size-5" /> : index + 1}

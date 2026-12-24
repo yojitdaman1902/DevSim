@@ -228,11 +228,12 @@ accounts get no AI reviews and cannot share a passport.
 
 ## UI direction
 
-- Editorial and playful, chosen by the owner over the original indigo developer-tool look:
-  cream and ink navy with a tangerine accent, flat color blocks, Fraunces serif headlines with
-  italic accents, Inter for text, original hand-drawn sketches.
-- The landing page is interactive (draggable notes, a fixable ticket, scroll effects). Inside
-  the app is calmer, and the code editor stays plain.
+- Cool paper and deep navy with a cobalt accent (orange was rejected), a few flat color blocks.
+- DevSim's look comes from developer tools: Inter, monospace labels, editor-style highlight
+  (`mark-code`), commit history. Outside sites are reference only; do not recreate their
+  signature elements (giant wordmark, serif italics, sketches, stacking cards).
+- The landing page is interactive (a fixable ticket, scroll effects). Inside the app is calmer,
+  and the code editor stays plain.
 - Themes: light, dark and system, with a persisted preference.
 - Motion respects reduced-motion. Responsive; the code workspace is desktop-first.
 - Accessible: semantic HTML, keyboard support, visible focus, sufficient contrast.

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export function TechLead({ role, children }: { role: string; children?: ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span aria-hidden className="grid size-10 shrink-0 place-items-center bg-accent rounded-full font-serif text-sm font-semibold text-white">
+      <span aria-hidden className="grid size-10 shrink-0 place-items-center bg-accent rounded-full text-sm font-semibold text-white">
         MA
       </span>
       <div className="min-w-0 flex-1">

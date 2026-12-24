@@ -1,34 +1,40 @@
+import { useScroll } from 'motion/react';
+import * as m from 'motion/react-m';
+import { useRef } from 'react';
+
 import { Reveal } from '../../motion/Animated';
-import { Doodle } from './Doodles';
 
 const steps = [
-  { color: 'bg-sky', doodle: 'terminal', title: 'Take a ticket', text: 'Bugs, features and a refactor in a small company codebase, matched to your level.' },
-  { color: 'bg-mint', doodle: 'spark', title: 'Fix it and test it', text: 'Edit real files in the browser. Never written JavaScript? Ten short lessons come first.' },
-  { color: 'bg-butter', doodle: 'mug', title: 'Get it reviewed', text: 'An AI Tech Lead comments on the exact lines you changed.' },
-  { color: 'bg-blush', doodle: 'plane', title: 'Show the work', text: 'Share a passport with your actual code changes. No made-up skill scores.' },
-] as const;
+  { commit: 'take', color: 'bg-sky', title: 'Take a ticket', text: 'Bugs, features and a refactor in a small company codebase, matched to your level.' },
+  { commit: 'fix', color: 'bg-mint', title: 'Fix it and test it', text: 'Edit real files in the browser. Never written JavaScript? Ten short lessons come first.' },
+  { commit: 'review', color: 'bg-butter', title: 'Get it reviewed', text: 'An AI Tech Lead comments on the exact lines you changed.' },
+  { commit: 'ship', color: 'bg-blush', title: 'Show the work', text: 'Share a passport with your actual code changes. No made-up skill scores.' },
+];
 
-/** Each card sticks a little lower than the last, so they pile up as you scroll. */
+/** The four steps as a commit history. The branch line draws itself as you scroll. */
 export function Steps() {
+  const list = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: list, offset: ['start 75%', 'end 60%'] });
+
   return (
-    <section id="how" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-24">
+    <section id="how" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-24">
       <Reveal>
-        <p className="text-muted text-xs font-semibold tracking-[0.3em] uppercase">How it works</p>
-        <h2 className="mt-3 mb-12 text-4xl font-medium sm:text-7xl">
-          Four steps, <em className="text-link">on repeat.</em>
+        <p className="text-muted font-mono text-xs">{'// how it works'}</p>
+        <h2 className="mt-3 mb-12 text-4xl font-extrabold sm:text-6xl">
+          Four commits to <span className="mark-code">done.</span>
         </h2>
       </Reveal>
-      <ol>
-        {steps.map((step, index) => (
-          <li key={step.title} className="sticky pb-8" style={{ top: `${6 + index * 1.25}rem` }}>
-            <div className={`${step.color} flex min-h-64 items-center gap-6 rounded-[2.5rem] p-7 shadow-[0_-10px_30px_-16px_rgb(0_0_0/0.35)] sm:gap-12 sm:p-12`}>
-              <span className="font-serif text-6xl font-light italic sm:text-9xl">0{index + 1}</span>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-serif text-2xl font-semibold sm:text-5xl">{step.title}</h3>
-                <p className="mt-3 max-w-md text-sm sm:text-lg">{step.text}</p>
-              </div>
-              <Doodle name={step.doodle} className="hidden w-28 md:block" />
-            </div>
+      <ol ref={list} className="relative">
+        <span aria-hidden className="bg-line absolute top-0 bottom-0 left-[11px] w-0.5" />
+        <m.span aria-hidden style={{ scaleY: scrollYProgress }} className="bg-accent absolute top-0 bottom-0 left-[11px] w-0.5 origin-top" />
+        {steps.map((step) => (
+          <li key={step.commit} className="relative pb-8 pl-12 last:pb-0">
+            <span aria-hidden className="border-accent bg-canvas absolute top-6 left-0 size-6 rounded-full border-4" />
+            <Reveal className={`${step.color} rounded-2xl p-6 sm:p-8`}>
+              <p className="font-mono text-xs">git commit -m &quot;{step.commit}&quot;</p>
+              <h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{step.title}</h3>
+              <p className="mt-2 text-sm sm:text-base">{step.text}</p>
+            </Reveal>
           </li>
         ))}
       </ol>
