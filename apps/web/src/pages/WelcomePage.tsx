@@ -102,11 +102,11 @@ export function WelcomePage() {
       </main>
 
       <footer className="overflow-hidden px-4 pt-10 text-center">
-        <div className="text-muted mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="text-muted relative z-10 mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 text-sm">
           <span>Built by a student, for students.</span>
           <ThemeSwitch />
         </div>
-        <p aria-hidden className="text-accent mt-4 -mb-[0.22em] font-serif text-[24vw] leading-none font-black tracking-tighter select-none">
+        <p aria-hidden className="text-accent pointer-events-none mt-4 -mb-[0.22em] font-serif text-[24vw] leading-none font-black tracking-tighter select-none">
           {APP_NAME}.
         </p>
       </footer>
