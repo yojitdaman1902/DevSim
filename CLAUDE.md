@@ -20,20 +20,22 @@ Register → join or be assigned a company → enter a project → receive a tic
 requirements → change code in the workspace → run tests → submit → AI review → improve if
 needed → evidence added to the Skill Passport.
 
+## Portfolio goal
+
+A recruiter opens one link, understands DevSim within a minute and can try it, and the owner
+can explain how it works.
+
 ## Modules
 
-1. **Engineering workspace:** company dashboard and profile, membership and roles, projects,
-   ticket board with status tracking, activity and submission history. The user can always
-   see their company, project, assigned tasks and next step.
-2. **Code workspace:** Monaco editor, file explorer, predefined JavaScript/TypeScript
-   repositories, task instructions, test execution, submission. Extensible to other
-   languages later.
-3. **AI Tech Lead:** reviews correctness, readability, maintainability, logic, edge cases,
-   naming, bugs and best practices. Gives an overall review, specific observations,
-   suggested improvements and next steps.
-4. **Skill Passport:** completed tickets, projects, demonstrated skills and competencies,
-   test results, review feedback, submission history.
-5. **Company simulation:** the professional setting that ties the other four together.
+1. **Engineering workspace:** dashboard showing the current ticket, feedback waiting and next
+   step (includes the company profile), projects and a ticket board.
+2. **Code workspace:** Monaco editor, file explorer, a predefined TypeScript repository, task
+   instructions, tests, submission. Desktop only; phones can read tickets and passports.
+3. **AI Tech Lead:** reviews correctness, readability, maintainability, edge cases, naming,
+   bugs and practices. Comments sit beside the changed lines; the student fixes and resubmits.
+4. **Skill Passport:** tickets completed, code changes, test results and reviews. Evidence
+   only, no percentages or levels. A public link the student can share; private until then.
+5. **Demo mode:** "Try the demo" opens a ready-filled account without sign-up.
 
 ## Non-negotiable rules
 
@@ -61,27 +63,26 @@ The owner pays nothing to build or run DevSim.
 
 ## MVP scope
 
-In order: authentication, company dashboard, membership, projects and tickets, code
-workspace, controlled tests, submissions, AI review, Skill Passport, deployment and docs.
+Depth over breadth: one company, one project, about six excellent tickets (bugs, small
+features, one refactor).
 
-Out of scope: multiplayer or real-time collaboration, a GitHub clone, multiple programming
-languages, complex employee management, elaborate gamification, social networking.
+Out of scope: multiple companies, admin roles, member lists, a separate activity feed,
+multiplayer, a GitHub clone, multiple programming languages, gamification, social features.
+Add animation or the Motion library only when a screen needs it.
 
 ## Roadmap
 
-1. Project foundation (done)
-2. (done) Database and authentication: PostgreSQL, Prisma, User/Company/Membership models,
-   register, log in, log out, protected routes, auth state
-3. (done) Company dashboard: navigation, membership, project overview
-4. Projects and tickets: models, list, details, assignment and status workflow
-5. Code workspace: Monaco, file explorer, sample repository, editing, persistence
-6. Testing and submission: controlled test engine, results, submission history
-7. AI Tech Lead: provider abstraction, structured review, persistence, fallback
-8. Skill Passport: evidence, competencies, submission-linked achievements
-9. Integration and polish: full journey, responsive, errors, loading, security, accessibility
-10. Deployment: production setup, migrations, docs, demo
+Done: foundation, database and authentication, company dashboard.
 
-Work one milestone at a time and do not start the next without being asked.
+1. Deploy, plus automatic checks on GitHub (lint, type check, tests)
+2. Tickets
+3. Code editor, then tests and submission
+4. AI review
+5. Skill Passport with public link
+6. Demo mode, polish, classmate testing (5-10 users), README with screenshots, video,
+   architecture diagram and hard decisions
+
+Work one step at a time and do not start the next without being asked.
 
 ## Architecture
 
@@ -165,6 +166,10 @@ Before deploying: set `NODE_ENV=production` (Secure cookie) and configure Expres
 
 ## Working rules
 
+- From the tickets step on, the owner writes one small piece in each step and you review it.
+  Offer a well-bounded task and wait for their attempt.
+- The owner is open about using AI (commits credit Claude). Explain decisions well enough
+  that they can defend them in an interview.
 - Inspect the existing code first. Preserve working code; no unrelated refactoring.
 - Make reasonable technical decisions independently; ask only when the answer changes the
   work.
