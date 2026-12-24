@@ -70,13 +70,26 @@ Out of scope: multiple companies, admin roles, member lists, a separate activity
 multiplayer, a GitHub clone, multiple programming languages, gamification, social features.
 Add animation or the Motion library only when a screen needs it.
 
+## Learner flow
+
+Sign up → answer 3-4 questions (languages, projects, Git, goal) → starting level (Training,
+Starter, Junior, Confident) → a roadmap of tickets → work, test, review → the roadmap adjusts
+to results.
+
+- **Training:** for students who don't know JavaScript. About 10 short lessons, each a note,
+  an exercise in the editor and tests; passing unlocks the next. A short check lets others
+  skip it. Listed separately from ticket work in the Skill Passport.
+- Teach only what the next step needs, with links to free resources.
+- Roadmaps use simple rules, not AI. Self-reported answers never enter the Skill Passport.
+- About 12 tickets in total.
+
 ## Roadmap
 
-Done: foundation, database and authentication, company dashboard.
+Done: foundation, auth, dashboard, deployment with CI, tickets, code editor.
 
-1. Deploy, plus automatic checks on GitHub (lint, type check, tests)
-2. Tickets
-3. Code editor, then tests and submission
+1. Test runner and submission
+2. Training lessons
+3. Starting questions and roadmap
 4. AI review
 5. Skill Passport with public link
 6. Demo mode, polish, classmate testing (5-10 users), README with screenshots, video,
