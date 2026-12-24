@@ -47,6 +47,18 @@ needed → evidence added to the Skill Passport.
   fallback when no API key is set. API access needs its own credentials; a Claude Pro
   subscription does not provide it.
 
+## Budget: $0
+
+The owner pays nothing to build or run DevSim.
+
+- Use only free tools and free plans, with no paid upgrades. Check a plan's current terms
+  before relying on it, and tell the owner before anything would need a card.
+- Database: Neon Free. API: Render free web service (sleeps when idle, so the UI needs a
+  "waking up" state). Web: Vercel Hobby (non-commercial use only). Default subdomains.
+- AI reviews: a free-tier provider behind the service interface, falling back to the
+  deterministic review when there is no key or the quota is used up. Claude's API is paid,
+  so it is not used.
+
 ## MVP scope
 
 In order: authentication, company dashboard, membership, projects and tickets, code
@@ -159,4 +171,4 @@ There are no tests or linter yet.
   rewrites it to the API host in production, so the browser sees a single origin.
 - **AI reviews:** fallback (rule-based) reviews do not count as skill evidence.
 
-Still open: AI provider and budget (Milestone 7).
+Still open: which free AI provider (Milestone 7).
