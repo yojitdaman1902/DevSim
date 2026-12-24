@@ -1,4 +1,5 @@
 export * from './auth.js';
+export * from './company.js';
 
 /** Product name, shown by the web app and reported by the API. */
 export const APP_NAME = 'DevSim';

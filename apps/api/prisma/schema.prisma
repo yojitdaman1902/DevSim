@@ -30,6 +30,7 @@ model Company {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   memberships Membership[]
+  projects    Project[]
 }
 
 model Membership {
@@ -43,4 +44,17 @@ model Membership {
 
   @@unique([userId, companyId])
   @@index([companyId])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  companyId   String
+  slug        String
+  name        String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, slug])
 }
