@@ -8,6 +8,9 @@ dist-ssr/
 build/
 *.tsbuildinfo
 
+# Generated Prisma client (recreated by `prisma generate`)
+apps/api/src/generated/
+
 # Environment variables and secrets
 .env
 .env.*
