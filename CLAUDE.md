@@ -193,12 +193,16 @@ entry. `failedRuns` is counted by the browser.
   tickets count as skills. Never include the email address.
 - Private until `User.passportSlug` is set; the public page is `/p/:slug` (noindex).
 
+## Demo
+
+`POST /api/auth/demo` creates a throwaway account (`User.isDemo`, deleted after a day). Demo
+accounts get no AI reviews and cannot share a passport.
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com
   (`render.yaml`, which also applies migrations). Both use the development Neon database.
-- To do: set `TRUST_PROXY_HOPS` on Render after checking the live proxy chain. Until then
-  visitors may share one login rate limit.
+- Login limits count failures per account, because visitors may share one proxy address.
 
 ## Coding conventions
 
