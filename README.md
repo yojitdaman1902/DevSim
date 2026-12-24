@@ -1,6 +1,6 @@
 # DevSim
 
-A full-stack TypeScript project. It is at the foundation stage: no product features yet.
+A full-stack TypeScript project. So far you can create an account, log in and see your virtual company.
 
 ## Stack
 
@@ -8,13 +8,14 @@ A full-stack TypeScript project. It is at the foundation stage: no product featu
 | -------- | --------------------------------- |
 | Frontend | React, TypeScript, Vite           |
 | Backend  | Node.js, Express, TypeScript      |
-| Database | PostgreSQL, Prisma (not set up yet) |
+| Database | PostgreSQL (Neon), Prisma 7 |
 | Tooling  | pnpm workspaces                   |
 
 ## Requirements
 
 - Node.js 24 or newer
 - pnpm 12
+- A PostgreSQL database (a free Neon project works)
 
 ## Getting started
 
@@ -22,11 +23,13 @@ Run all commands from the repository root.
 
 ```bash
 pnpm install
+cp apps/api/.env.example apps/api/.env   # then fill it in
+pnpm --filter @devsim/api db:deploy       # create the tables
 pnpm dev
 ```
 
 - Web app: http://localhost:5173
-- API health check: http://localhost:3000/health
+- API health check: http://localhost:3000/api/health
 
 ## Commands
 
@@ -37,6 +40,7 @@ pnpm dev
 | `pnpm dev:api`   | Run only the API                             |
 | `pnpm build`     | Build every package                          |
 | `pnpm typecheck` | Check types in every package                 |
+| `pnpm test`      | Run API tests (uses your database)           |
 
 To run the built API, use `pnpm build` and then `pnpm --filter @devsim/api start`.
 To preview the built web app, use `pnpm --filter @devsim/web preview`.

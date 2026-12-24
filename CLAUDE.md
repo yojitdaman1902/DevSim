@@ -70,7 +70,7 @@ languages, complex employee management, elaborate gamification, social networkin
 ## Roadmap
 
 1. Project foundation (done)
-2. Database and authentication: PostgreSQL, Prisma, User/Company/Membership models,
+2. (done) Database and authentication: PostgreSQL, Prisma, User/Company/Membership models,
    register, log in, log out, protected routes, auth state
 3. Company dashboard: navigation, membership, project overview
 4. Projects and tickets: models, list, details, assignment and status workflow
@@ -112,10 +112,23 @@ feature that needs it.
 ## Commands (from the root)
 
 - `pnpm dev`, `pnpm dev:web`, `pnpm dev:api`
-- `pnpm typecheck`, `pnpm build`
+- `pnpm typecheck`, `pnpm test`, `pnpm build`
+- New migration: `pnpm --filter @devsim/api db:migrate`
 - Add a dependency: `pnpm --filter @devsim/api add <name>`
 
-There are no tests or linter yet.
+API tests use `node:test` and run against the database in `apps/api/.env`, removing only
+what they create. There is no linter or frontend test yet.
+
+## How authentication works
+
+- Routes: `/api/auth/register`, `login`, `logout`, `me`. New users join `northwind-labs`.
+- Session: a 7-day JWT in an HttpOnly, SameSite=Lax cookie. It cannot be revoked
+  server-side before it expires.
+- Protected API routes call `requireUserId` (`apps/api/src/auth/session.ts`).
+- Prisma stays on 7.x; Prisma 8 has a different API.
+
+Before deploying: set `NODE_ENV=production` (Secure cookie) and configure Express
+`trust proxy`, otherwise all users share one rate limit behind the hosting proxies.
 
 ## Coding conventions
 
