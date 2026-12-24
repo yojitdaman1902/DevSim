@@ -36,7 +36,7 @@ export function TicketCard({ ticket }: { ticket: Ticket }) {
   return (
     <Link
       to={`/tickets/${ticket.key}`}
-      className="border-line bg-surface hover:border-link block rounded-xl border p-4 motion-safe:transition motion-safe:hover:-translate-y-0.5 hover:shadow-md"
+      className="spot border-line bg-surface block rounded-xl border p-4"
     >
       <TicketLabel ticket={ticket} />
       <p className="mt-2 text-sm font-medium">{ticket.title}</p>

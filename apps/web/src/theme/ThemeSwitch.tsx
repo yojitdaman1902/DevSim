@@ -1,5 +1,6 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { useState } from 'react';
+import * as m from 'motion/react-m';
+import { useId, useState } from 'react';
 
 type Theme = 'system' | 'light' | 'dark';
 
@@ -27,6 +28,7 @@ function applyTheme(theme: Theme) {
 
 export function ThemeSwitch() {
   const [theme, setTheme] = useState(savedTheme);
+  const id = useId();
 
   function choose(next: Theme) {
     setTheme(next);
@@ -48,9 +50,10 @@ export function ThemeSwitch() {
           title={label}
           aria-pressed={theme === value}
           onClick={() => choose(value)}
-          className="text-muted hover:text-ink aria-pressed:bg-line aria-pressed:text-ink rounded-md p-1.5 motion-safe:transition-colors"
+          className="text-muted hover:text-ink aria-pressed:text-ink relative rounded-md p-1.5 motion-safe:transition-colors"
         >
-          <Icon aria-hidden className="size-4" />
+          {theme === value && <m.span layoutId={id} className="bg-line absolute inset-0 rounded-md" />}
+          <Icon aria-hidden className="relative size-4" />
         </button>
       ))}
     </div>

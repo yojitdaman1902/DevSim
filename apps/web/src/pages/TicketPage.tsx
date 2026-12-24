@@ -5,7 +5,7 @@ import {
   type TicketResponse,
   type TicketStatus,
 } from '@devsim/shared';
-import { Check } from 'lucide-react';
+import * as m from 'motion/react-m';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -15,6 +15,7 @@ import { Card } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { FadeIn, TypingDots, WordReveal } from '../motion/Animated';
+import { CheckDraw } from '../motion/effects';
 
 const primary = 'bg-accent hover:bg-accent-hover block w-full rounded-lg px-4 py-2 text-center text-sm font-medium text-white disabled:opacity-60';
 const secondary = 'text-muted hover:text-ink block w-full text-center text-sm disabled:opacity-60';
@@ -28,9 +29,19 @@ function Steps({ status }: { status: TicketStatus }) {
         const reached = index < current || status === 'DONE';
         return (
           <li key={step} aria-current={index === current ? 'step' : undefined} className="flex-1">
-            <div className={`h-1.5 rounded-full ${status === 'DONE' ? 'bg-success' : reached || index === current ? 'bg-accent' : 'bg-line'}`} />
+            {/* The bars fill from left to right, one after another. */}
+            <div className="bg-line h-1.5 overflow-hidden rounded-full">
+              {(reached || index === current) && (
+                <m.div
+                  className={`h-full origin-left rounded-full ${status === 'DONE' ? 'bg-success' : 'bg-accent'}`}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.35, delay: 0.15 + index * 0.22 }}
+                />
+              )}
+            </div>
             <p className={`mt-1.5 flex items-center gap-1 text-xs ${index === current ? 'font-semibold' : 'text-muted'}`}>
-              {reached && <Check aria-hidden className="size-3" />}
+              {reached && <CheckDraw className="size-3" />}
               {statusLabels[step]}
             </p>
           </li>
@@ -89,7 +100,7 @@ export function TicketPage() {
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
         {/* The action comes first on small screens, and sits beside the text on large ones. */}
-        <aside className="border-line bg-surface space-y-3 rounded-xl border p-4 lg:sticky lg:top-6 lg:order-last">
+        <aside className="spot border-line bg-surface space-y-3 rounded-2xl border p-4 lg:sticky lg:top-6 lg:order-last">
           {busy === 'reviewing' && <TypingDots label="Your reviewer is reading the code" />}
 
           {ticket.status === 'TODO' && (

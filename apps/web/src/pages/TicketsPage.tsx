@@ -2,7 +2,7 @@ import { TICKET_STATUSES, type TicketsResponse } from '@devsim/shared';
 
 import { Loading, statusLabels, TicketCard } from '../components/tickets';
 import { PageHeader } from '../components/ui';
-import { FadeIn } from '../motion/Animated';
+import { CountUp, Rise, Stagger } from '../motion/effects';
 import { useApi } from '../lib/useApi';
 
 export function TicketsPage() {
@@ -12,27 +12,30 @@ export function TicketsPage() {
     <>
       <PageHeader title="Tickets">Your own copy of the backlog. Nobody else sees your progress.</PageHeader>
       {data ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TICKET_STATUSES.map((status) => {
             const tickets = data.tickets.filter((ticket) => ticket.status === status);
             return (
-              <section key={status}>
-                <h2 className="mb-2 text-sm font-semibold">
-                  {statusLabels[status]} <span className="text-muted font-normal">{tickets.length}</span>
+              <section key={status} className="border-line bg-line/25 rounded-2xl border p-2">
+                <h2 className="flex justify-between px-2 pt-1 pb-3 font-sans text-sm font-semibold">
+                  {statusLabels[status]}
+                  <span className="text-muted font-normal">
+                    <CountUp value={tickets.length} />
+                  </span>
                 </h2>
                 <ul className="space-y-2">
-                  {tickets.map((ticket, index) => (
+                  {tickets.map((ticket) => (
                     <li key={ticket.key}>
-                      <FadeIn index={index}>
+                      <Rise>
                         <TicketCard ticket={ticket} />
-                      </FadeIn>
+                      </Rise>
                     </li>
                   ))}
                 </ul>
               </section>
             );
           })}
-        </div>
+        </Stagger>
       ) : (
         <Loading error={error} />
       )}

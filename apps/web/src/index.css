@@ -106,3 +106,60 @@ body {
     scale: 1.12;
   }
 }
+
+/* In the components layer, so utilities such as `sticky` still win. */
+@layer components {
+  /* A soft light that follows the pointer across a card. AppShell sets --mx and --my. */
+  .spot {
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    transition:
+      translate 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s,
+      border-color 0.25s;
+  }
+
+  .spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(16rem at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .spot:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-line));
+    box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.35);
+  }
+
+  .spot:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spot:hover {
+    translate: 0 -2px;
+  }
+
+  /* Buttons give a little when pressed, and filled ones catch the light on hover. */
+  button:not(:disabled):active,
+  a.bg-accent:active {
+    scale: 0.97;
+  }
+
+  .bg-accent:is(a, button) {
+    background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-position: 130% 0;
+    transition: background-position 0.6s, background-color 0.2s;
+  }
+
+  .bg-accent:is(a, button):hover:not(:disabled) {
+    background-position: -30% 0;
+  }
+}

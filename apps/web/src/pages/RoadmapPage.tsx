@@ -6,7 +6,6 @@ import {
   TICKET_GUIDE,
   type TicketsResponse,
 } from '@devsim/shared';
-import { Check } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -15,6 +14,7 @@ import { PageHeader, ProgressBar } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { Reveal } from '../motion/Animated';
+import { CheckDraw } from '../motion/effects';
 
 const questions: { name: keyof Profile; label: string; options: [string, string][] }[] = [
   {
@@ -119,10 +119,10 @@ export function RoadmapPage() {
             return (
               <li key={step.key} className="sticky pb-4" style={{ top: `${1 + index * 0.35}rem` }}>
                 <Reveal
-                  className={`bg-surface flex min-h-28 items-center gap-4 rounded-2xl border p-5 text-sm shadow-[0_-8px_24px_-14px_rgb(0_0_0/0.3)] ${step.state === 'next' ? 'border-link' : 'border-line'}`}
+                  className={`spot bg-surface flex min-h-28 items-center gap-4 rounded-2xl border p-5 text-sm shadow-[0_-8px_24px_-14px_rgb(0_0_0/0.3)] ${step.state === 'next' ? 'border-link' : 'border-line'}`}
                 >
                   <span className={`grid size-10 shrink-0 place-items-center rounded-full border font-semibold ${marker}`}>
-                    {step.state === 'done' ? <Check aria-hidden className="size-5" /> : index + 1}
+                    {step.state === 'done' ? <CheckDraw className="size-5" /> : index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-3">

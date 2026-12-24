@@ -17,7 +17,7 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
 
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-line bg-surface rounded-xl border p-5">
+    <section className="spot border-line bg-surface h-full rounded-2xl border p-5">
       <h2 className="text-muted mb-2 font-sans text-xs font-semibold tracking-wider uppercase">{title}</h2>
       {children}
     </section>

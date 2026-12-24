@@ -13,10 +13,10 @@ import { useAuth } from '../auth/auth-context';
 import { ProgressRing } from '../components/ProgressRing';
 import { TechLead } from '../components/TechLead';
 import { Loading, TicketLabel } from '../components/tickets';
-import { Card, ProgressBar } from '../components/ui';
+import { Card } from '../components/ui';
 import { useCompany } from '../layout/useCompany';
 import { useApi } from '../lib/useApi';
-import { FadeIn, Reveal, WordReveal } from '../motion/Animated';
+import { CountUp, Decode, Rise, Stagger } from '../motion/effects';
 
 interface Action {
   message: string;
@@ -75,15 +75,18 @@ export function DashboardPage() {
 
   return (
     <>
-      <p className="text-muted font-mono text-xs uppercase">{company.name}</p>
-      <h1 className="mb-6 text-4xl font-semibold tracking-tight">
-        <WordReveal text={`Welcome, ${name}`} />
-      </h1>
+      <Stagger>
+      <Rise>
+        <p className="text-muted font-mono text-xs uppercase">
+          <Decode text={company.name} />
+        </p>
+        <h1 className="mb-6 text-4xl font-semibold tracking-tight">Welcome, {name}</h1>
+      </Rise>
 
-      <FadeIn>
+      <Rise>
         <section
           aria-label="Next step"
-          className="border-link/40 bg-surface relative isolate overflow-hidden rounded-2xl border p-6"
+          className="spot border-link/40 bg-surface overflow-hidden rounded-2xl border p-6"
         >
           {/* Slow colour drifting behind Maya's message. */}
           <span aria-hidden className="blob -top-24 -left-16 -z-10 size-72 bg-butter" />
@@ -106,9 +109,27 @@ export function DashboardPage() {
             </Link>
           </TechLead>
         </section>
-      </FadeIn>
+      </Rise>
 
-      <Reveal className="mt-3 grid gap-3 md:grid-cols-2">
+      <Rise className="mt-3 grid grid-cols-3 gap-3">
+        {(
+          [
+            ['In progress', all.filter((ticket) => ticket.status === 'IN_PROGRESS').length, null],
+            ['Lessons passed', training.data.lessons.filter((lesson) => lesson.passed).length, LESSONS.length],
+            ['Approved reviews', history.data?.activity.filter((item) => item.verdict === 'APPROVED').length ?? 0, null],
+          ] as const
+        ).map(([label, value, total]) => (
+          <div key={label} className="spot border-line bg-surface rounded-2xl border p-4">
+            <p className="font-serif text-4xl font-semibold">
+              <CountUp value={value} />
+              {total !== null && <span className="text-muted text-lg">/{total}</span>}
+            </p>
+            <p className="text-muted mt-1 text-xs">{label}</p>
+          </div>
+        ))}
+      </Rise>
+
+      <Rise className="mt-3 grid gap-3 md:grid-cols-2">
         <Card title="Your progress">
           <div className="flex items-center gap-5">
             <ProgressRing value={done} total={all.length} label="tickets completed" />
@@ -116,11 +137,6 @@ export function DashboardPage() {
               <p className="text-sm">
                 Level <span className="text-link block text-2xl font-semibold">{plan.level}</span>
               </p>
-              <ProgressBar
-                label="Lessons"
-                value={training.data.lessons.filter((lesson) => lesson.passed).length}
-                total={LESSONS.length}
-              />
               <Link to="/roadmap" className="text-link inline-block text-sm hover:underline">
                 See your roadmap
               </Link>
@@ -156,7 +172,8 @@ export function DashboardPage() {
             })}
           </ul>
         </Card>
-      </Reveal>
+      </Rise>
+      </Stagger>
     </>
   );
 }

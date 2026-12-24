@@ -208,6 +208,12 @@ accounts get no AI reviews and cannot share a passport.
   The "try a ticket" answers must match what the real HD-4 tests would do.
 - Screenshots in `apps/web/src/assets` (light and dark): retake them after big visual changes.
 
+## Inside the app
+
+Owner wants it professional and aesthetic: no color blocks or stickers, animation for polish.
+Effects are in `motion/effects.tsx` (stagger, count-up, check draw, decode) and the `.spot`
+pointer light. Keep the editor plain.
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com

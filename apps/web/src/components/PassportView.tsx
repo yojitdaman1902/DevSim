@@ -2,13 +2,14 @@ import type { Passport } from '@devsim/shared';
 
 import { diffLines } from '../lib/diff';
 import { Card } from './ui';
+import { Rise, Stagger } from '../motion/effects';
 
 const marks = { same: ' ', added: '+', removed: '-' };
 const colors = { same: 'text-muted', added: 'text-success bg-success/10', removed: 'text-danger bg-danger/10' };
 
 export function PassportView({ passport }: { passport: Passport }) {
   return (
-    <div className="space-y-3">
+    <Stagger className="space-y-3">
       <Card title="Skills shown in AI-reviewed work">
         {passport.skills.length === 0 ? (
           <p className="text-muted text-sm">None yet.</p>
@@ -25,7 +26,8 @@ export function PassportView({ passport }: { passport: Passport }) {
 
       {passport.tickets.length === 0 && <p className="text-muted text-sm">No completed tickets yet.</p>}
       {passport.tickets.map((ticket) => (
-        <article key={ticket.key} className="border-line bg-surface rounded-xl border p-5 text-sm">
+        <Rise key={ticket.key}>
+        <article className="spot border-line bg-surface rounded-2xl border p-5 text-sm">
           <h2 className="text-base font-semibold">{ticket.title}</h2>
           <p className="text-muted mt-1">
             {ticket.key} · {ticket.skill} · {new Date(ticket.completedAt).toLocaleDateString()}
@@ -59,6 +61,7 @@ export function PassportView({ passport }: { passport: Passport }) {
             </ul>
           </details>
         </article>
+        </Rise>
       ))}
 
       {passport.lessons.length > 0 && (
@@ -70,6 +73,6 @@ export function PassportView({ passport }: { passport: Passport }) {
         Tests run in the student's own browser, so results are unverified. AI reviews can be wrong. The code
         changes are shown so that you can judge them yourself.
       </p>
-    </div>
+    </Stagger>
   );
 }

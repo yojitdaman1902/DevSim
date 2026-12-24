@@ -67,13 +67,13 @@ export function AppShell() {
               key={to}
               to={to}
               end={to === '/'}
-              className="text-muted hover:text-ink aria-[current=page]:text-ink relative flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium motion-safe:transition-colors"
+              className="group text-muted hover:text-ink aria-[current=page]:text-ink relative flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium motion-safe:transition-colors"
             >
               {({ isActive }) => (
                 <>
                   {/* One shared highlight that slides to the current page. */}
                   {isActive && <m.span layoutId="nav" className="bg-line absolute inset-0 rounded-lg" />}
-                  <Icon aria-hidden className="relative size-4" />
+                  <Icon aria-hidden className="relative size-4 motion-safe:transition-transform motion-safe:group-hover:scale-125 motion-safe:group-hover:-rotate-6" />
                   <span className="relative">{label}</span>
                 </>
               )}
@@ -94,7 +94,16 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="w-full max-w-4xl px-4 py-8 md:px-10">
+      <main
+        className="w-full max-w-5xl px-4 py-8 md:px-10"
+        onPointerMove={(event) => {
+          const card = event.target instanceof Element ? event.target.closest<HTMLElement>('.spot') : null;
+          if (!card) return;
+          const box = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+          card.style.setProperty('--my', `${event.clientY - box.top}px`);
+        }}
+      >
         {state.status === 'authenticated' && state.user.isDemo && (
           <p className="border-link bg-surface mb-6 rounded-xl border p-3 text-sm">
             You are in the demo, with sample data.{' '}
