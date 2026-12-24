@@ -1,5 +1,5 @@
 import { HELPDESK_FILES, type TicketResponse, type WorkspaceResponse } from '@devsim/shared';
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { Loading, statusLabels } from '../components/tickets';
@@ -38,6 +38,13 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
   );
   const { state, save, flush } = useAutosave(persist);
   const tests = useTestRun();
+  // Failed runs help the roadmap choose what comes next.
+  const failedKey = `devsim-failed-${ticketKey}`;
+  useEffect(() => {
+    if (tests.results && !tests.passed) {
+      localStorage.setItem(failedKey, String(Number(localStorage.getItem(failedKey)) + 1));
+    }
+  }, [tests.results, tests.passed, failedKey]);
   const edits = useRef<Record<string, string>>({}); // what is in the editor right now
   const [submitting, setSubmitting] = useState(false);
   const [path, setPath] = useState<string>('README.md');
@@ -65,8 +72,10 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
     setError('');
     try {
       await flush();
-      const options = { method: 'POST', body: { results: tests.results } } as const;
+      const failedRuns = Number(localStorage.getItem(failedKey));
+      const options = { method: 'POST', body: { results: tests.results, failedRuns } } as const;
       ticket.setData(await api<TicketResponse>(`${base}/submissions`, options));
+      localStorage.removeItem(failedKey);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not submit');
     }

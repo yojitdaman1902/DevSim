@@ -1,5 +1,5 @@
 import { APP_NAME, type CompanyResponse } from '@devsim/shared';
-import { FolderKanban, GraduationCap, LayoutDashboard, LogOut, Ticket } from 'lucide-react';
+import { FolderKanban, GraduationCap, LayoutDashboard, LogOut, Map as MapIcon, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 
@@ -10,6 +10,7 @@ import type { Company } from './useCompany';
 
 const links = [
   { to: '/', label: 'Dashboard', Icon: LayoutDashboard },
+  { to: '/roadmap', label: 'Roadmap', Icon: MapIcon },
   { to: '/training', label: 'Training', Icon: GraduationCap },
   { to: '/tickets', label: 'Tickets', Icon: Ticket },
   { to: '/projects', label: 'Projects', Icon: FolderKanban },

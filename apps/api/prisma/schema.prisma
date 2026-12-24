@@ -17,6 +17,8 @@ model User {
   email        String       @unique
   name         String
   passwordHash String
+  /// Answers to the starting questions.
+  profile      Json?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   memberships  Membership[]
@@ -126,6 +128,7 @@ model Submission {
   ticketId  String
   files     Json
   results   Json
+  failedRuns Int     @default(0)
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)

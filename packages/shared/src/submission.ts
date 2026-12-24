@@ -7,7 +7,10 @@ const testResult = z.object({
 });
 
 /** Results are reported by the browser, so the server cannot verify them. */
-export const submitSchema = z.object({ results: z.array(testResult).min(1).max(30) });
+export const submitSchema = z.object({
+  results: z.array(testResult).min(1).max(30),
+  failedRuns: z.number().int().min(0).max(1000).default(0),
+});
 
 export type TestResult = z.infer<typeof testResult>;
 

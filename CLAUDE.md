@@ -172,7 +172,13 @@ what they create. There is no linter or frontend test yet.
 
 - Lessons are data in `packages/shared/src/training.ts`; tests in `testing/lessons.ts`.
 - `LessonProgress` holds each student's code and pass. The API enforces the order.
-- Still to do: the skip check for students who know JavaScript (with the starting questions).
+- Tickets are not locked behind Training, so there is no skip check.
+
+## Roadmap rules
+
+`buildRoadmap` (`packages/shared/src/roadmap.ts`) turns the three answers in `User.profile`
+and the submissions into a level and ticket order. Each new ticket needs a `TICKET_GUIDE`
+entry. `failedRuns` is counted by the browser.
 
 ## Deployment
 

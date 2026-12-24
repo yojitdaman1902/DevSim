@@ -123,7 +123,7 @@ ticketsRouter.get('/:key/submissions', async (req, res) => {
 
 ticketsRouter.post('/:key/submissions', async (req, res) => {
   const userId = await requireUserId(req);
-  const { results } = parseBody(submitSchema, req.body);
+  const { results, failedRuns } = parseBody(submitSchema, req.body);
   const { id: ticketId, ticket } = await findTicket(userId, req.params.key);
 
   if (!results.every((result) => result.passed)) {
@@ -142,7 +142,7 @@ ticketsRouter.post('/:key/submissions', async (req, res) => {
     if (moved.count === 0) {
       throw new HttpError(409, 'Only a ticket in progress can be submitted');
     }
-    await tx.submission.create({ data: { userId, ticketId, files, results } });
+    await tx.submission.create({ data: { userId, ticketId, files, results, failedRuns } });
   });
   res.status(201).json({ ticket: { ...ticket, status: 'IN_REVIEW' } } satisfies TicketResponse);
 });

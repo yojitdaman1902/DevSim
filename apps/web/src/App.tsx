@@ -7,6 +7,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProjectPage } from './pages/ProjectPage';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { RoadmapPage } from './pages/RoadmapPage';
 import { TicketPage } from './pages/TicketPage';
 import { TicketsPage } from './pages/TicketsPage';
 import { TrainingPage } from './pages/TrainingPage';
@@ -27,6 +28,7 @@ export function App() {
             <Route path="/tickets/:key/code" element={<WorkspacePage />} />
             <Route path="/training/:id" element={<LessonPage />} />
             <Route element={<AppShell />}>
+              <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/training" element={<TrainingPage />} />
               <Route path="/" element={<DashboardPage />} />
               <Route path="/tickets" element={<TicketsPage />} />

@@ -1,5 +1,6 @@
 export * from './auth.js';
 export * from './company.js';
+export * from './roadmap.js';
 export * from './submission.js';
 export * from './ticket.js';
 export * from './ticket-status.js';
