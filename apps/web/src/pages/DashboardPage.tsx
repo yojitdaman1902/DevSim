@@ -13,10 +13,10 @@ import { useAuth } from '../auth/auth-context';
 import { ProgressRing } from '../components/ProgressRing';
 import { TechLead } from '../components/TechLead';
 import { Loading, TicketLabel } from '../components/tickets';
-import { Card } from '../components/ui';
+import { Card, PageHeader } from '../components/ui';
 import { useCompany } from '../layout/useCompany';
 import { useApi } from '../lib/useApi';
-import { CountUp, Decode, Rise, Stagger } from '../motion/effects';
+import { Rise, Stagger } from '../motion/effects';
 
 interface Action {
   message: string;
@@ -73,77 +73,58 @@ export function DashboardPage() {
   const nextKey = plan.steps.find((step) => step.state === 'next')?.key;
   const action = nextAction(all, nextKey, plan.level === 'Training');
 
+  const lessons = training.data.lessons.filter((lesson) => lesson.passed).length;
+  const approved = history.data?.activity.filter((item) => item.verdict === 'APPROVED').length ?? 0;
+
   return (
     <>
-      <Stagger>
-      <Rise>
-        <p className="text-muted font-mono text-xs uppercase">
-          <Decode text={company.name} />
-        </p>
-        <h1 className="mb-6 text-4xl font-semibold tracking-tight">Welcome, {name}</h1>
-      </Rise>
+      <PageHeader
+        path={`${company.slug} / dashboard`}
+        title={`Welcome, ${name}`}
+        stats={[
+          { label: 'Tickets done', value: done, total: all.length },
+          { label: 'Lessons passed', value: lessons, total: LESSONS.length },
+          { label: 'Approved reviews', value: approved },
+        ]}
+      >
+        You are an engineer at {company.name}. Level: {plan.level}.
+      </PageHeader>
 
-      <Rise>
-        <section
-          aria-label="Next step"
-          className="spot border-link/40 bg-surface overflow-hidden rounded-2xl border p-6"
-        >
-          {/* Slow colour drifting behind Maya's message. */}
-          <span aria-hidden className="blob -top-24 -left-16 -z-10 size-72 bg-butter" />
-          <span aria-hidden className="blob -right-16 -bottom-28 -z-10 size-72 bg-blush" />
-          <TechLead role="Tech Lead">
-            <p className="mt-1 text-sm">{action.message}</p>
-            {action.ticket && (
-              <div className="border-line bg-surface mt-4 rounded-xl border p-4">
-                <TicketLabel ticket={action.ticket} />
-                <p className="mt-2 font-semibold">{action.ticket.title}</p>
-                <p className="text-muted mt-1 text-sm">{action.ticket.description}</p>
-              </div>
-            )}
-            <Link
-              to={action.to}
-              className="bg-accent hover:bg-accent-hover group mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white"
-            >
-              {action.button}
-              <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
-            </Link>
-          </TechLead>
-        </section>
-      </Rise>
+      <Stagger className="grid gap-4 lg:grid-cols-12">
+        <Rise className="lg:col-span-8">
+          <section aria-label="Next step" className="spot border-line bg-surface h-full rounded-3xl border p-6">
+            <TechLead role="Tech Lead">
+              <p className="mt-1 text-sm">{action.message}</p>
+              {action.ticket && (
+                <div className="border-line bg-canvas mt-4 rounded-2xl border p-4">
+                  <TicketLabel ticket={action.ticket} />
+                  <p className="mt-2 font-semibold">{action.ticket.title}</p>
+                  <p className="text-muted mt-1 text-sm">{action.ticket.description}</p>
+                </div>
+              )}
+              <Link
+                to={action.to}
+                className="bg-accent hover:bg-accent-hover group mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                {action.button}
+                <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+              </Link>
+            </TechLead>
+          </section>
+        </Rise>
 
-      <Rise className="mt-3 grid grid-cols-3 gap-3">
-        {(
-          [
-            ['In progress', all.filter((ticket) => ticket.status === 'IN_PROGRESS').length, null],
-            ['Lessons passed', training.data.lessons.filter((lesson) => lesson.passed).length, LESSONS.length],
-            ['Approved reviews', history.data?.activity.filter((item) => item.verdict === 'APPROVED').length ?? 0, null],
-          ] as const
-        ).map(([label, value, total]) => (
-          <div key={label} className="spot border-line bg-surface rounded-2xl border p-4">
-            <p className="font-serif text-4xl font-semibold">
-              <CountUp value={value} />
-              {total !== null && <span className="text-muted text-lg">/{total}</span>}
-            </p>
-            <p className="text-muted mt-1 text-xs">{label}</p>
-          </div>
-        ))}
-      </Rise>
-
-      <Rise className="mt-3 grid gap-3 md:grid-cols-2">
-        <Card title="Your progress">
-          <div className="flex items-center gap-5">
-            <ProgressRing value={done} total={all.length} label="tickets completed" />
-            <div className="min-w-0 flex-1 space-y-3">
-              <p className="text-sm">
-                Level <span className="text-link block text-2xl font-semibold">{plan.level}</span>
-              </p>
-              <Link to="/roadmap" className="text-link inline-block text-sm hover:underline">
+        <Rise className="lg:col-span-4">
+          <Card title="Your progress">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <ProgressRing value={done} total={all.length} label="tickets completed" />
+              <Link to="/roadmap" className="text-link text-sm font-semibold hover:underline">
                 See your roadmap
               </Link>
             </div>
-          </div>
-        </Card>
+          </Card>
+        </Rise>
 
+        <Rise className="lg:col-span-12">
         <Card title="Your activity">
           {!history.data?.activity.length && (
             <p className="text-muted text-sm">{history.error ?? 'Nothing submitted yet. Your work will show up here.'}</p>
@@ -172,7 +153,7 @@ export function DashboardPage() {
             })}
           </ul>
         </Card>
-      </Rise>
+        </Rise>
       </Stagger>
     </>
   );

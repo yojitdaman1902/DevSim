@@ -102,7 +102,7 @@ function LessonWorkspace({ lesson, next, initialCode, initiallyPassed }: LessonW
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-line bg-surface flex items-center gap-4 border-b px-4 py-2 text-sm">
+      <header style={{ colorScheme: 'dark' }} className="text-ink flex items-center gap-4 bg-[#2a1130] px-4 py-2 text-sm">
         <Link to="/training" className="text-link hover:underline">
           All lessons
         </Link>

@@ -20,7 +20,14 @@ export function PublicPassportPage() {
       <div className="mt-4">
         {data ? (
           <>
-            <PageHeader title={data.passport.name}>
+            <PageHeader
+              path="devsim / passport"
+              title={data.passport.name}
+              stats={[
+                { label: 'Tickets', value: data.passport.tickets.length },
+                { label: 'Skills shown', value: data.passport.skills.length },
+              ]}
+            >
               Skill Passport from a simulated software company, where students fix real-style tickets.
             </PageHeader>
             <PassportView passport={data.passport} />

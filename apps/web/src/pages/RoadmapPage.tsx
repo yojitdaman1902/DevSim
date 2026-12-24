@@ -71,7 +71,17 @@ export function RoadmapPage() {
 
   return (
     <>
-      <PageHeader title="Your roadmap">
+      <PageHeader
+        path="northwind / roadmap"
+        title="Your roadmap"
+        extra={
+          <ProgressBar
+            label="Tickets completed"
+            value={plan.steps.filter((step) => step.state === 'done').length}
+            total={plan.steps.length}
+          />
+        }
+      >
         Level: {plan.level}. {plan.note}
       </PageHeader>
 
@@ -93,14 +103,6 @@ export function RoadmapPage() {
           .
         </p>
       )}
-
-      <div className="mb-6">
-        <ProgressBar
-          label="Tickets completed"
-          value={plan.steps.filter((step) => step.state === 'done').length}
-          total={plan.steps.length}
-        />
-      </div>
 
       {!tickets.data && <Loading error={tickets.error} />}
       {/* Each card sticks a little lower than the one before, so they pile up as you scroll. */}
@@ -180,7 +182,7 @@ function Questions({ current, onSaved }: { current: Profile | null; onSaved: (da
 
   return (
     <>
-      <PageHeader title="Where are you starting from?">
+      <PageHeader path="northwind / welcome-aboard" title="Where are you starting from?">
         Three questions. Your answers choose your first step and are never shown on your Skill Passport.
       </PageHeader>
       <form onSubmit={submit} className="space-y-4">

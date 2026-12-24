@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { z } from 'zod';
 
 import { ApiError } from '../lib/api';
+import { BranchGraph } from './BranchGraph';
 import { DemoButton } from './DemoButton';
 import { Logo } from './Logo';
 
@@ -57,19 +58,29 @@ export function AuthForm<T>({ title, submitLabel, fields, schema, onSubmit, foot
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
-      <div className="w-full max-w-sm">
-        <Link to="/welcome" className="flex justify-center">
+    <main className="grid min-h-dvh lg:grid-cols-2">
+      <aside
+        style={{ colorScheme: 'dark' }}
+        className="text-ink relative isolate hidden flex-col justify-between overflow-hidden bg-[#2a1130] p-12 lg:flex"
+      >
+        <Link to="/welcome">
           <Logo />
         </Link>
-        <p className="text-muted mt-2 text-center text-sm">
-          A virtual software company for students. Fix real-style tickets, get your code reviewed and show the
-          work to recruiters.
+        <BranchGraph className="text-link/30 absolute inset-x-0 top-1/4 -z-10 h-1/3 w-full" />
+        <p className="max-w-md font-serif text-4xl leading-tight font-semibold">
+          Fix real tickets. Get reviewed. Show the work.
         </p>
+      </aside>
+
+      <div className="grid place-items-center px-4 py-10">
+      <div className="w-full max-w-sm">
+        <Link to="/welcome" className="flex justify-center lg:hidden">
+          <Logo />
+        </Link>
         <DemoButton />
         <h1 className="mt-6 text-center text-2xl font-semibold tracking-tight">{title}</h1>
 
-        <form noValidate onSubmit={handleSubmit} className="border-line bg-surface mt-6 space-y-4 rounded-xl border p-6">
+        <form noValidate onSubmit={handleSubmit} className="border-line bg-surface mt-6 space-y-4 rounded-3xl border p-6 shadow-xl shadow-black/5">
           {fields.map(({ name, label, type, autoComplete }) => (
             <div key={name}>
               <label htmlFor={name} className="text-sm font-medium">
@@ -108,6 +119,7 @@ export function AuthForm<T>({ title, submitLabel, fields, schema, onSubmit, foot
         </form>
 
         <p className="text-muted mt-4 text-center text-sm">{footer}</p>
+      </div>
       </div>
     </main>
   );

@@ -14,14 +14,16 @@ export function TrainingPage() {
 
   return (
     <>
-      <PageHeader title="Training">
+      <PageHeader
+        path="northwind / training"
+        title="Training"
+        stats={[{ label: 'Lessons done', value: passed, total: LESSONS.length }]}
+        extra={<ProgressBar label="Lessons passed" value={passed} total={LESSONS.length} />}
+      >
         JavaScript basics for new joiners.
       </PageHeader>
-      <div className="mb-4">
-        <ProgressBar label="Lessons passed" value={passed} total={LESSONS.length} />
-      </div>
       <Stagger>
-        <ol className="space-y-2">
+        <ol className="grid gap-3 md:grid-cols-2">
           {LESSONS.map((lesson, index) => {
             const done = data.lessons[index]?.passed;
             const open = index === 0 || data.lessons[index - 1]?.passed;

@@ -10,7 +10,16 @@ export function TicketsPage() {
 
   return (
     <>
-      <PageHeader title="Tickets">Your own copy of the backlog. Nobody else sees your progress.</PageHeader>
+      <PageHeader
+        path="helpdesk / tickets"
+        title="Tickets"
+        stats={TICKET_STATUSES.map((status) => ({
+          label: statusLabels[status],
+          value: data?.tickets.filter((ticket) => ticket.status === status).length ?? 0,
+        }))}
+      >
+        Your own copy of the backlog. Nobody else sees your progress.
+      </PageHeader>
       {data ? (
         <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TICKET_STATUSES.map((status) => {

@@ -11,20 +11,20 @@ import { Link, useNavigate, useParams } from 'react-router';
 
 import { ReviewCard } from '../components/ReviewCard';
 import { Loading, statusLabels, TicketLabel } from '../components/tickets';
-import { Card } from '../components/ui';
+import { Card, PageHeader } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
-import { FadeIn, TypingDots, WordReveal } from '../motion/Animated';
+import { FadeIn, TypingDots } from '../motion/Animated';
 import { CheckDraw } from '../motion/effects';
 
-const primary = 'bg-accent hover:bg-accent-hover block w-full rounded-lg px-4 py-2 text-center text-sm font-medium text-white disabled:opacity-60';
+const primary = 'bg-accent hover:bg-accent-hover block w-full rounded-full px-4 py-2 text-center text-sm font-medium text-white disabled:opacity-60';
 const secondary = 'text-muted hover:text-ink block w-full text-center text-sm disabled:opacity-60';
 
 function Steps({ status }: { status: TicketStatus }) {
   const current = TICKET_STATUSES.indexOf(status);
 
   return (
-    <ol aria-label="Ticket progress" className="mt-5 flex gap-2">
+    <ol aria-label="Ticket progress" className="flex gap-2">
       {TICKET_STATUSES.map((step, index) => {
         const reached = index < current || status === 'DONE';
         return (
@@ -33,7 +33,7 @@ function Steps({ status }: { status: TicketStatus }) {
             <div className="bg-line h-1.5 overflow-hidden rounded-full">
               {(reached || index === current) && (
                 <m.div
-                  className={`h-full origin-left rounded-full ${status === 'DONE' ? 'bg-success' : 'bg-accent'}`}
+                  className={`h-full origin-left rounded-full ${status === 'DONE' ? 'bg-success' : 'bg-[#c56bbd]'}`}
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ duration: 0.35, delay: 0.15 + index * 0.22 }}
@@ -86,21 +86,19 @@ export function TicketPage() {
 
   return (
     <>
-      <Link to="/tickets" className="text-link text-sm hover:underline">
-        Back to the board
+      <Link to="/tickets" className="text-muted hover:text-ink mb-3 inline-block text-sm">
+        ← Back to the board
       </Link>
-      <div className="text-muted mt-4 mb-1 flex items-center gap-2 text-sm">
-        <TicketLabel ticket={ticket} />
-        <span>{ticket.project.name}</span>
-      </div>
-      <h1 className="text-3xl font-semibold tracking-tight">
-        <WordReveal key={ticket.key} text={ticket.title} />
-      </h1>
-      <Steps status={ticket.status} />
+      <PageHeader path={`helpdesk / ${ticket.key.toLowerCase()}`} title={ticket.title} extra={<Steps status={ticket.status} />}>
+        <div className="flex items-center gap-2">
+          <TicketLabel ticket={ticket} />
+          <span>{ticket.project.name}</span>
+        </div>
+      </PageHeader>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         {/* The action comes first on small screens, and sits beside the text on large ones. */}
-        <aside className="spot border-line bg-surface space-y-3 rounded-2xl border p-4 lg:sticky lg:top-6 lg:order-last">
+        <aside className="spot border-line bg-surface space-y-3 rounded-3xl border p-5 lg:sticky lg:top-20 lg:order-last">
           {busy === 'reviewing' && <TypingDots label="Your reviewer is reading the code" />}
 
           {ticket.status === 'TODO' && (

@@ -108,7 +108,7 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-line bg-surface flex items-center gap-4 border-b px-4 py-2 text-sm">
+      <header style={{ colorScheme: 'dark' }} className="text-ink flex items-center gap-4 bg-[#2a1130] px-4 py-2 text-sm">
         <Link to={base} aria-label="Back to ticket" title="Back to ticket" className="text-muted hover:text-ink">
           <ArrowLeft aria-hidden className="size-4" />
         </Link>

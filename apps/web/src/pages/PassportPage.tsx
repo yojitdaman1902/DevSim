@@ -39,7 +39,17 @@ export function PassportPage() {
 
   return (
     <>
-      <PageHeader title="Skill Passport">Evidence from your completed work.</PageHeader>
+      <PageHeader
+        path="northwind / passport"
+        title="Skill Passport"
+        stats={[
+          { label: 'Tickets', value: data.passport.tickets.length },
+          { label: 'Skills shown', value: data.passport.skills.length },
+          { label: 'Lessons', value: data.passport.lessons.length },
+        ]}
+      >
+        Evidence from your completed work.
+      </PageHeader>
       <div className="mb-3">
         <Card title="Sharing">
           <p className="text-sm">

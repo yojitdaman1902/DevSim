@@ -210,9 +210,10 @@ accounts get no AI reviews and cannot share a passport.
 
 ## Inside the app
 
-Owner wants it professional and aesthetic: no color blocks or stickers, animation for polish.
-Effects are in `motion/effects.tsx` (stagger, count-up, check draw, decode) and the `.spot`
-pointer light. Keep the editor plain.
+Inspired by the GeNIE student app, without copying it: no sidebar; a top bar with a sliding
+menu (bottom tab bar on phones); every page opens with a deep plum `PageHeader` panel (path,
+title, key numbers, branch graph); roomy rounded cards. Effects are in `motion/effects.tsx`
+and `.spot`. No stickers or color blocks. Keep the editor plain.
 
 ## Deployment
 
