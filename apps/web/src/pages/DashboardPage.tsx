@@ -1,39 +1,36 @@
-import { Link } from 'react-router';
+import type { TicketsResponse } from '@devsim/shared';
 
 import { useAuth } from '../auth/auth-context';
-import { Card, PageHeader, ProjectList } from '../components/ui';
+import { Loading, statusLabels, TicketCard } from '../components/tickets';
+import { PageHeader, ProjectList } from '../components/ui';
 import { useCompany } from '../layout/useCompany';
+import { useApi } from '../lib/useApi';
 
 export function DashboardPage() {
   const { state } = useAuth();
   const company = useCompany();
-  const [project] = company.projects;
+  const { data, error } = useApi<TicketsResponse>('/tickets');
   const name = state.status === 'authenticated' ? state.user.name : '';
+  const current =
+    data?.tickets.find((ticket) => ticket.status === 'IN_PROGRESS') ??
+    data?.tickets.find((ticket) => ticket.status === 'TODO');
 
   return (
     <>
-      <PageHeader title={`Welcome, ${name}`}>You are an engineer at {company.name}.</PageHeader>
+      <PageHeader title={`Welcome, ${name}`}>
+        You are an engineer at {company.name}. {company.description}
+      </PageHeader>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Card title="Your company">
-          <p className="font-medium">{company.name}</p>
-          <Link to="/company" className="text-link mt-1 inline-block text-sm hover:underline">
-            View company profile
-          </Link>
-        </Card>
-        <Card title="Next step">
-          {project ? (
-            <>
-              <p className="text-sm">Get to know the project you will be working on.</p>
-              <Link to={`/projects/${project.slug}`} className="text-link mt-1 inline-block text-sm hover:underline">
-                Read about {project.name}
-              </Link>
-            </>
-          ) : (
-            <p className="text-muted text-sm">Nothing to do yet.</p>
-          )}
-        </Card>
-      </div>
+      <h2 className="mb-3 font-semibold">
+        {current?.status === 'IN_PROGRESS' ? 'Your current ticket' : 'Next ticket'}
+      </h2>
+      {!data && <Loading error={error} />}
+      {current && <TicketCard ticket={current} />}
+      {data && !current && (
+        <p className="text-muted text-sm">
+          Nothing waiting in “{statusLabels.TODO}” or “{statusLabels.IN_PROGRESS}”.
+        </p>
+      )}
 
       <h2 className="mt-8 mb-3 font-semibold">Projects</h2>
       <ProjectList projects={company.projects} />

@@ -22,7 +22,9 @@ export function ProjectPage() {
     <>
       <PageHeader title={project.name}>{project.description}</PageHeader>
       <Card title="Tickets">
-        <p className="text-muted text-sm">No tickets have been assigned to you yet.</p>
+        <Link to="/tickets" className="text-link text-sm hover:underline">
+          Open your ticket board
+        </Link>
       </Card>
     </>
   );

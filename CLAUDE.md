@@ -137,6 +137,14 @@ what they create. There is no linter or frontend test yet.
   production.
 - In fetch effects, ignore answers that arrive after cleanup.
 
+## Tickets
+
+- `Ticket` is the shared backlog; `TicketProgress` is one student's status (no row = TODO).
+- Allowed moves live in `canMoveTicket` (`packages/shared/src/ticket-status.ts`), written by
+  the owner. Do not write it for them unless asked.
+- The six ticket texts were inserted by the `add_tickets` migration. The sample codebase must
+  match them.
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com

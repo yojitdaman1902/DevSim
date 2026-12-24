@@ -1,0 +1,81 @@
+import { canMoveTicket, TICKET_STATUSES, type TicketResponse, type TicketStatus } from '@devsim/shared';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+
+import { Loading, statusLabels, typeLabels } from '../components/tickets';
+import { Card, PageHeader } from '../components/ui';
+import { api } from '../lib/api';
+import { useApi } from '../lib/useApi';
+
+export function TicketPage() {
+  const { key = '' } = useParams();
+  const { data, error, setData } = useApi<TicketResponse>(`/tickets/${encodeURIComponent(key)}`);
+  const [moveError, setMoveError] = useState('');
+  const [pending, setPending] = useState(false);
+
+  if (!data) {
+    return <Loading error={error} />;
+  }
+  const { ticket } = data;
+  const moves = TICKET_STATUSES.filter((status) => canMoveTicket(ticket.status, status));
+
+  async function move(status: TicketStatus) {
+    setPending(true);
+    setMoveError('');
+    try {
+      const options = { method: 'PATCH', body: { status } } as const;
+      setData(await api<TicketResponse>(`/tickets/${ticket.key}/status`, options));
+    } catch (reason) {
+      setMoveError(reason instanceof Error ? reason.message : 'Could not move the ticket');
+    }
+    setPending(false);
+  }
+
+  return (
+    <>
+      <Link to="/tickets" className="text-link text-sm hover:underline">
+        Back to the board
+      </Link>
+      <div className="mt-3">
+        <PageHeader title={ticket.title}>
+          {ticket.key} · {typeLabels[ticket.type]} · {ticket.project.name}
+        </PageHeader>
+      </div>
+
+      <div className="space-y-3">
+        <Card title="Status">
+          <p className="font-medium">{statusLabels[ticket.status]}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {moves.map((status) => (
+              <button
+                key={status}
+                type="button"
+                disabled={pending}
+                onClick={() => void move(status)}
+                className="border-line hover:border-link rounded-lg border px-3 py-1.5 text-sm font-medium disabled:opacity-60"
+              >
+                Move to {statusLabels[status]}
+              </button>
+            ))}
+            {moves.length === 0 && <p className="text-muted text-sm">No moves available yet.</p>}
+          </div>
+          {moveError && (
+            <p role="alert" className="text-danger mt-2 text-sm">
+              {moveError}
+            </p>
+          )}
+        </Card>
+        <Card title="Problem">
+          <p className="text-sm">{ticket.description}</p>
+        </Card>
+        <Card title="Done when">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {ticket.criteria.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    </>
+  );
+}
