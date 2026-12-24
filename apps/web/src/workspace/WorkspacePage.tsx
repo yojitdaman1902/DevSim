@@ -1,6 +1,6 @@
 import { HELPDESK_FILES, type TicketResponse, type WorkspaceResponse } from '@devsim/shared';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import { Loading, statusLabels } from '../components/tickets';
 import { api } from '../lib/api';
@@ -38,6 +38,7 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
   );
   const { state, save, flush } = useAutosave(persist);
   const tests = useTestRun();
+  const navigate = useNavigate();
   // Failed runs help the roadmap choose what comes next.
   const failedKey = `devsim-failed-${ticketKey}`;
   useEffect(() => {
@@ -76,6 +77,9 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
       const options = { method: 'POST', body: { results: tests.results, failedRuns } } as const;
       ticket.setData(await api<TicketResponse>(`${base}/submissions`, options));
       localStorage.removeItem(failedKey);
+      // If the review fails here, the ticket page offers it again.
+      await api(`${base}/review`, { method: 'POST' }).catch(() => undefined);
+      await navigate(base);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not submit');
     }
@@ -119,7 +123,7 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
             onClick={() => void submit()}
             className="bg-accent hover:bg-accent-hover shrink-0 rounded-lg px-3 py-1.5 font-medium text-white disabled:opacity-50"
           >
-            Submit
+            {submitting ? 'Reviewing…' : 'Submit'}
           </button>
         )}
         {status === 'TODO' && (

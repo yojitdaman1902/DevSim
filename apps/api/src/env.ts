@@ -3,6 +3,9 @@ import { z } from 'zod';
 const schema = z.object({
   DATABASE_URL: z.url(),
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  // Optional: without it, reviews use the built-in rule checks.
+  GROQ_API_KEY: z.string().optional().transform((value) => value || undefined),
+  GROQ_MODEL: z.string().default('openai/gpt-oss-120b'),
   PORT: z.coerce.number().int().positive().default(3000),
   // How many proxies sit in front of the API, so rate limits see the visitor's address.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),

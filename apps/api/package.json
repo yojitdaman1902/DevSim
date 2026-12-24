@@ -10,7 +10,7 @@
     "typecheck": "prisma generate && tsc --noEmit && tsc -p tsconfig.test.json",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "test": "prisma generate && tsx --env-file-if-exists=.env --test test/*.test.ts"
+    "test": "prisma generate && GROQ_API_KEY= tsx --env-file-if-exists=.env --test test/*.test.ts"
   },
   "dependencies": {
     "@devsim/shared": "workspace:*",

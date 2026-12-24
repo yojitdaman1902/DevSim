@@ -43,7 +43,7 @@ async function findTickets(userId: string, key?: string) {
   }));
 }
 
-async function findTicket(userId: string, key: string) {
+export async function findTicket(userId: string, key: string) {
   const [found] = await findTickets(userId, key);
   if (!found) {
     throw new HttpError(404, 'Ticket not found');

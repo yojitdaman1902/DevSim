@@ -8,7 +8,7 @@ import { parseBody } from '../http/errors.js';
 async function respond(userId: string, profile: Profile | null): Promise<RoadmapResponse> {
   if (!profile) return { profile: null, roadmap: null };
   const submissions = await prisma.submission.findMany({
-    where: { userId },
+    where: { userId, review: { verdict: 'APPROVED' } },
     orderBy: { createdAt: 'asc' },
     select: { failedRuns: true, ticket: { select: { key: true } } },
   });

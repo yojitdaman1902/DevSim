@@ -20,5 +20,7 @@ services:
         value: production
       - key: DATABASE_URL
         sync: false # entered in the Render dashboard, never committed
+      - key: GROQ_API_KEY
+        sync: false # optional; reviews use rule checks without it
       - key: JWT_SECRET
         generateValue: true

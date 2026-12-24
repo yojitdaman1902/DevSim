@@ -180,6 +180,13 @@ what they create. There is no linter or frontend test yet.
 and the submissions into a level and ticket order. Each new ticket needs a `TICKET_GUIDE`
 entry. `failedRuns` is counted by the browser.
 
+## Reviews
+
+- `apps/api/src/review/reviewer.ts`: Groq (`GROQ_API_KEY`, optional) with a rule-based
+  fallback. Groq requires account holders to be 18+. Student name and email are never sent.
+- APPROVED moves the ticket to Done, CHANGES_REQUESTED back to In progress. Only approved
+  submissions count in the roadmap; RULES reviews never count as skill evidence.
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com

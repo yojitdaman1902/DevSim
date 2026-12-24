@@ -1,5 +1,6 @@
 import {
   canMoveTicket,
+  type ReviewResponse,
   type SubmissionsResponse,
   TICKET_STATUSES,
   type TicketResponse,
@@ -8,6 +9,7 @@ import {
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 
+import { ReviewCard } from '../components/ReviewCard';
 import { Loading, statusLabels, typeLabels } from '../components/tickets';
 import { Card, PageHeader } from '../components/ui';
 import { api } from '../lib/api';
@@ -17,6 +19,7 @@ export function TicketPage() {
   const { key = '' } = useParams();
   const { data, error, setData } = useApi<TicketResponse>(`/tickets/${encodeURIComponent(key)}`);
   const history = useApi<SubmissionsResponse>(`/tickets/${encodeURIComponent(key)}/submissions`);
+  const review = useApi<ReviewResponse>(`/tickets/${encodeURIComponent(key)}/review`);
   const [moveError, setMoveError] = useState('');
   const [pending, setPending] = useState(false);
 
@@ -34,6 +37,19 @@ export function TicketPage() {
       setData(await api<TicketResponse>(`/tickets/${ticket.key}/status`, options));
     } catch (reason) {
       setMoveError(reason instanceof Error ? reason.message : 'Could not move the ticket');
+    }
+    setPending(false);
+  }
+
+  async function requestReview() {
+    setPending(true);
+    setMoveError('');
+    try {
+      const path = `/tickets/${ticket.key}`;
+      review.setData(await api<ReviewResponse>(`${path}/review`, { method: 'POST' }));
+      setData(await api<TicketResponse>(path));
+    } catch (reason) {
+      setMoveError(reason instanceof Error ? reason.message : 'Could not get a review');
     }
     setPending(false);
   }
@@ -64,7 +80,16 @@ export function TicketPage() {
                 Move to {statusLabels[status]}
               </button>
             ))}
-            {moves.length === 0 && <p className="text-muted text-sm">No moves available yet.</p>}
+            {ticket.status === 'IN_REVIEW' && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void requestReview()}
+                className="bg-accent hover:bg-accent-hover rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+              >
+                {pending ? 'Reviewing…' : 'Get review'}
+              </button>
+            )}
           </div>
           {moveError && (
             <p role="alert" className="text-danger mt-2 text-sm">
@@ -78,6 +103,7 @@ export function TicketPage() {
         >
           Open the code
         </Link>
+        {review.data?.review && <ReviewCard review={review.data.review} />}
         {history.data && history.data.submissions.length > 0 && (
           <Card title="Submissions">
             <ul className="space-y-1 text-sm">

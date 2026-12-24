@@ -6,7 +6,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 
-import { HELPDESK_FILES, type TicketResponse, type TicketsResponse } from '@devsim/shared';
+import { HELPDESK_FILES, type ReviewResponse, type TicketResponse, type TicketsResponse } from '@devsim/shared';
 
 import { app } from '../src/app.js';
 import { prisma } from '../src/db.js';
@@ -99,6 +99,12 @@ test('submitting needs passing tests and works only once', async () => {
   assert.equal((await submit(false)).status, 409);
   assert.equal((await submit(true)).status, 201);
   assert.equal((await submit(true)).status, 409);
+
+  const response = await fetch(`${base}/tickets/HD-4/review`, { method: 'POST', headers: { Cookie: cookie } });
+  const { review } = (await response.json()) as ReviewResponse;
+  assert.equal(review?.source, 'RULES');
+  const ticket = await fetch(`${base}/tickets/HD-4`, { headers: { Cookie: cookie } });
+  assert.equal(((await ticket.json()) as TicketResponse).ticket.status, 'DONE');
 });
 
 test('a student cannot mark a ticket done', async () => {
