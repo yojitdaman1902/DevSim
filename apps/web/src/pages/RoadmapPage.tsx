@@ -1,4 +1,5 @@
 import {
+  LESSONS,
   type Profile,
   profileSchema,
   type RoadmapResponse,
@@ -111,9 +112,14 @@ export function RoadmapPage() {
                 </div>
                 <p className="text-muted mt-1">
                   {guide.skill}: {guide.tip}{' '}
-                  <Link to={`/training/${guide.lesson}`} className="text-link hover:underline">
-                    Lesson
-                  </Link>
+                  <a
+                    href={LESSONS.find((lesson) => lesson.id === guide.lesson)?.reading}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-link hover:underline"
+                  >
+                    Read first
+                  </a>
                 </p>
               </li>
             );
