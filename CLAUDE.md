@@ -187,6 +187,12 @@ entry. `failedRuns` is counted by the browser.
 - APPROVED moves the ticket to Done, CHANGES_REQUESTED back to In progress. Only approved
   submissions count in the roadmap; RULES reviews never count as skill evidence.
 
+## Skill Passport
+
+- `apps/api/src/passport/routes.ts` builds it from APPROVED submissions. Only AI-reviewed
+  tickets count as skills. Never include the email address.
+- Private until `User.passportSlug` is set; the public page is `/p/:slug` (noindex).
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com

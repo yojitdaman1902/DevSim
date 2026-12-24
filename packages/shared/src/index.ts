@@ -1,5 +1,6 @@
 export * from './auth.js';
 export * from './company.js';
+export * from './passport.js';
 export * from './review.js';
 export * from './roadmap.js';
 export * from './submission.js';

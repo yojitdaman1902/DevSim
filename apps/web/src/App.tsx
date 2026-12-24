@@ -5,8 +5,10 @@ import { RouteGuard } from './auth/RouteGuards';
 import { AppShell } from './layout/AppShell';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
+import { PassportPage } from './pages/PassportPage';
 import { ProjectPage } from './pages/ProjectPage';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { PublicPassportPage } from './pages/PublicPassportPage';
 import { RoadmapPage } from './pages/RoadmapPage';
 import { TicketPage } from './pages/TicketPage';
 import { TicketsPage } from './pages/TicketsPage';
@@ -20,6 +22,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/p/:slug" element={<PublicPassportPage />} />
           <Route element={<RouteGuard allow="anonymous" />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -28,6 +31,7 @@ export function App() {
             <Route path="/tickets/:key/code" element={<WorkspacePage />} />
             <Route path="/training/:id" element={<LessonPage />} />
             <Route element={<AppShell />}>
+              <Route path="/passport" element={<PassportPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/training" element={<TrainingPage />} />
               <Route path="/" element={<DashboardPage />} />

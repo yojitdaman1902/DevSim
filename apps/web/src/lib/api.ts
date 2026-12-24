@@ -13,7 +13,7 @@ export class ApiError extends Error {
 
 const UNREACHABLE = 'Cannot reach the server. Check your connection and try again.';
 
-export async function api<T>(path: string, options: { method?: 'POST' | 'PATCH' | 'PUT'; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, options: { method?: 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: unknown } = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {

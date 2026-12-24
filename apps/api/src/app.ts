@@ -6,6 +6,7 @@ import { authRouter } from './auth/routes.js';
 import { companiesRouter } from './companies/routes.js';
 import { env } from './env.js';
 import { errorHandler, notFound } from './http/errors.js';
+import { passportRouter } from './passport/routes.js';
 import { reviewRouter } from './review/routes.js';
 import { roadmapRouter } from './roadmap/routes.js';
 import { ticketsRouter } from './tickets/routes.js';
@@ -25,6 +26,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/companies', companiesRouter);
+app.use('/api/passport', passportRouter);
 app.use('/api/roadmap', roadmapRouter);
 app.use('/api/tickets', ticketsRouter);
 app.use('/api/tickets', reviewRouter);

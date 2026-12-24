@@ -8,7 +8,7 @@ import { env } from '../env.js';
 import { HttpError } from '../http/errors.js';
 import { findTicket } from '../tickets/routes.js';
 import { type Reviewed, type ReviewRequest, reviewWithAI, reviewWithRules } from './reviewer.js';
-import { originalFiles } from './sample.js';
+import { importedBy, originalFiles } from './sample.js';
 
 /** Keeps one person from using up the shared free quota. */
 const AI_REVIEWS_PER_DAY = 10;
@@ -80,7 +80,7 @@ reviewRouter.post('/:key/review', async (req, res) => {
     const files = Object.entries(submittedFiles.parse(submission.files))
       .map(([path, submitted]) => ({ path, submitted, original: originalFiles.get(path) ?? '' }))
       .filter((file) => file.submitted !== file.original);
-    const { comments, ...result } = await review(userId, { ticket, files });
+    const { comments, ...result } = await review(userId, { ticket, files, context: importedBy(files) });
 
     // Two requests at once: the unique submissionId lets only the first one save.
     await prisma.review.createMany({

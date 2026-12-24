@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { type ReviewRequest, reviewWithAI, reviewWithRules } from '../src/review/reviewer.js';
+import { importedBy } from '../src/review/sample.js';
 
 const request = (submitted: string): ReviewRequest => ({
   ticket: { title: 't', description: 'd', criteria: [] },
@@ -35,4 +36,9 @@ test('an AI answer is validated and impossible comments are dropped', async () =
 test('a refused or malformed AI answer is an error, so rules can take over', async () => {
   await assert.rejects(ai(answer({}, 429)));
   await assert.rejects(ai(answer({ verdict: 'MAYBE' })));
+});
+
+test('the reviewer is given the types a changed file imports', () => {
+  const submitted = "import type { Report } from './report';";
+  assert.deepEqual(importedBy([{ path: 'src/closeReport.ts', submitted }]).map((f) => f.path), ['src/report.ts']);
 });

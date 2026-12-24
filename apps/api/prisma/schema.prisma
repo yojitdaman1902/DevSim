@@ -19,6 +19,8 @@ model User {
   passwordHash String
   /// Answers to the starting questions.
   profile      Json?
+  /// Set only while the student shares their Skill Passport.
+  passportSlug String? @unique
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   memberships  Membership[]

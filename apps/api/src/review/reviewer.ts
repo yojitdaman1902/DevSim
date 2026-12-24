@@ -5,6 +5,8 @@ export interface ReviewRequest {
   ticket: { title: string; description: string; criteria: string[] };
   /** Only the files the student changed. */
   files: { path: string; original: string; submitted: string }[];
+  /** Unchanged files the changed ones import, such as type definitions. */
+  context?: { path: string; code: string }[];
 }
 
 export type Reviewed = ReviewContent & { source: 'AI' | 'RULES' };
@@ -64,6 +66,9 @@ export async function reviewWithAI(
   const files = request.files
     .map((file) => `--- ${file.path} (before)\n${file.original}\n--- ${file.path} (submitted)\n${numbered(file.submitted)}`)
     .join('\n\n');
+  const context = (request.context ?? [])
+    .map((file) => `--- ${file.path} (unchanged, for reference only)\n${file.code}`)
+    .join('\n\n');
 
   const response = await send('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -73,7 +78,7 @@ export async function reviewWithAI(
       model,
       messages: [
         { role: 'system', content: SYSTEM },
-        { role: 'user', content: `Ticket: ${JSON.stringify(request.ticket)}\n\n${files}` },
+        { role: 'user', content: `Ticket: ${JSON.stringify(request.ticket)}\n\n${files}\n\n${context}` },
       ],
       response_format: { type: 'json_schema', json_schema: { name: 'review', strict: true, schema } },
     }),
