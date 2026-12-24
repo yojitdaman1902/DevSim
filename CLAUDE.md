@@ -229,7 +229,7 @@ accounts get no AI reviews and cannot share a passport.
 ## UI direction
 
 - Editorial and playful, chosen by the owner over the original indigo developer-tool look:
-  cream and ink navy with a tangerine accent, flat color blocks, Fraunces serif headlines with
+  cream with a deep plum accent and text (orange and blue were rejected), flat color blocks, Fraunces serif headlines with
   italic accents, Inter for text, original hand-drawn sketches.
 - The landing page is interactive (draggable notes, a fixable ticket, scroll effects). Inside
   the app is calmer, and the code editor stays plain.

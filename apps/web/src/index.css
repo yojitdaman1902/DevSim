@@ -8,15 +8,15 @@
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-serif: 'Fraunces Variable', Georgia, serif;
 
-  /* Cream paper and ink navy, with tangerine for action. */
-  --color-canvas: light-dark(#f6f0e4, #12142a);
-  --color-surface: light-dark(#fffaf1, #1a1d38);
-  --color-line: light-dark(#e3d9c4, #30345a);
-  --color-ink: light-dark(#1b2140, #f4eee0);
-  --color-muted: light-dark(#585b74, #abadc6);
-  --color-accent: #c2461a;
-  --color-accent-hover: #a33a14;
-  --color-link: light-dark(#ad3d13, #ff9e6d);
+  /* Cream paper with deep plum for text and action. */
+  --color-canvas: light-dark(#f6f0e4, #190f1d);
+  --color-surface: light-dark(#fffaf1, #24172b);
+  --color-line: light-dark(#e3d9c4, #423049);
+  --color-ink: light-dark(#2d1532, #f5ecf2);
+  --color-muted: light-dark(#665569, #bbaabf);
+  --color-accent: light-dark(#6b2567, #a64a9f);
+  --color-accent-hover: light-dark(#531b50, #8f3c89);
+  --color-link: light-dark(#7a2a75, #e6a6e0);
   --color-danger: light-dark(#b3261e, #ff9d9d);
   --color-success: light-dark(#1d7248, #63d39c);
   --color-warning: light-dark(#855a00, #f2c14e);
