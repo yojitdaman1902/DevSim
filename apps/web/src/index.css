@@ -1,21 +1,39 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/fraunces/wght-italic.css';
 
-/* Semantic colors: each has a light and a dark value, chosen by the system theme. */
+/* Semantic colors: each has a light and a dark value, chosen by the theme. */
 @theme {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', Georgia, serif;
 
-  --color-canvas: light-dark(#fafafa, #0c0c0e);
-  --color-surface: light-dark(#ffffff, #151518);
-  --color-line: light-dark(#e4e4e7, #2a2a30);
-  --color-ink: light-dark(#18181b, #ededef);
-  --color-muted: light-dark(#63636b, #a1a1aa);
-  --color-accent: #4f46e5;
-  --color-accent-hover: #4338ca;
-  --color-link: light-dark(#4338ca, #a5b4fc);
-  --color-danger: light-dark(#b91c1c, #fca5a5);
-  --color-success: light-dark(#15803d, #4ade80);
-  --color-warning: light-dark(#a16207, #fbbf24);
+  /* Cream paper and ink navy, with tangerine for action. */
+  --color-canvas: light-dark(#f6f0e4, #12142a);
+  --color-surface: light-dark(#fffaf1, #1a1d38);
+  --color-line: light-dark(#e3d9c4, #30345a);
+  --color-ink: light-dark(#1b2140, #f4eee0);
+  --color-muted: light-dark(#585b74, #abadc6);
+  --color-accent: #c2461a;
+  --color-accent-hover: #a33a14;
+  --color-link: light-dark(#ad3d13, #ff9e6d);
+  --color-danger: light-dark(#b3261e, #ff9d9d);
+  --color-success: light-dark(#1d7248, #63d39c);
+  --color-warning: light-dark(#855a00, #f2c14e);
+
+  /* Flat blocks of color for whole sections and cards. */
+  --color-butter: light-dark(#f7dd8c, #453a1c);
+  --color-sky: light-dark(#c4daf3, #20314f);
+  --color-mint: light-dark(#c5e4d0, #1c392d);
+  --color-blush: light-dark(#f6cbbd, #482922);
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+  }
 }
 
 :root {
@@ -45,16 +63,36 @@ body {
   }
 }
 
-/* Soft colour that drifts slowly behind the landing page. */
+/* Soft color that drifts slowly behind a panel. */
 .blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
+  filter: blur(70px);
+}
+
+/* A row of ticket titles that slides past forever. It pauses under the pointer. */
+.marquee {
+  display: flex;
+  width: max-content;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .blob {
     animation: drift 18s ease-in-out infinite alternate;
+  }
+
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee {
+  to {
+    translate: -50% 0;
   }
 }
 

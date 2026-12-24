@@ -86,8 +86,8 @@ export function DashboardPage() {
           className="border-link/40 bg-surface relative isolate overflow-hidden rounded-2xl border p-6"
         >
           {/* Slow colour drifting behind Maya's message. */}
-          <span aria-hidden className="blob -top-24 -left-16 -z-10 size-72 bg-indigo-500/25" />
-          <span aria-hidden className="blob -right-16 -bottom-28 -z-10 size-72 bg-fuchsia-500/20" />
+          <span aria-hidden className="blob -top-24 -left-16 -z-10 size-72 bg-butter" />
+          <span aria-hidden className="blob -right-16 -bottom-28 -z-10 size-72 bg-blush" />
           <TechLead role="Tech Lead">
             <p className="mt-1 text-sm">{action.message}</p>
             {action.ticket && (

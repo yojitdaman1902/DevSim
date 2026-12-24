@@ -199,19 +199,14 @@ entry. `failedRuns` is counted by the browser.
 `POST /api/auth/demo` creates a throwaway account (`User.isDemo`, deleted after a day). Demo
 accounts get no AI reviews and cannot share a passport.
 
-## Visual identity
+## Visual identity and landing page
 
-- Logo in `components/Logo.tsx` (same mark as the favicon). Ticket numbers in monospace.
-- Color carries meaning: bug = danger, feature and passing = success, refactor = warning.
+- Color tokens are in `index.css`. Color carries meaning: bug = danger, feature and passing =
+  success, refactor = warning.
 - Maya is a fictional Tech Lead. Her greetings are pre-written; only AI reviews say "AI".
-- The landing hero is always dark; the editor stays quiet.
-- `components/landing`: the pinned scroll intro and stacking steps, with a still version for
-  reduced motion. Keep "Try the demo" usable before any scrolling.
-
-## Landing page
-
-`/welcome` is public. Its screenshots are in `apps/web/src/assets` (light and dark): retake
-them when the editor or passport changes a lot.
+- `/welcome` is built from `components/landing`. Keep "Try the demo" usable before scrolling.
+  The "try a ticket" answers must match what the real HD-4 tests would do.
+- Screenshots in `apps/web/src/assets` (light and dark): retake them after big visual changes.
 
 ## Deployment
 
@@ -233,14 +228,13 @@ them when the editor or passport changes a lot.
 
 ## UI direction
 
-- Premium, minimal, developer-focused; inspired by Linear, Vercel and GitHub without
-  copying them. Strong typography and hierarchy.
-- Indigo/violet accent, charcoal dark surfaces, off-white light surfaces, subtle borders,
-  semantic color tokens.
-- Themes: light, dark and system, with manual switching and a persisted preference.
-- Moderate animation: page and modal transitions, hover, loading, notification, progress and
-  AI typing states. No distracting backgrounds or bouncing. Respect `prefers-reduced-motion`.
-- Responsive for desktop, tablet and mobile; the code workspace is desktop-first.
+- Editorial and playful, chosen by the owner over the original indigo developer-tool look:
+  cream and ink navy with a tangerine accent, flat color blocks, Fraunces serif headlines with
+  italic accents, Inter for text, original hand-drawn sketches.
+- The landing page is interactive (draggable notes, a fixable ticket, scroll effects). Inside
+  the app is calmer, and the code editor stays plain.
+- Themes: light, dark and system, with a persisted preference.
+- Motion respects reduced-motion. Responsive; the code workspace is desktop-first.
 - Accessible: semantic HTML, keyboard support, visible focus, sufficient contrast.
 
 ## Working rules
