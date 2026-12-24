@@ -1,10 +1,9 @@
 import { app } from './app.js';
+import { env } from './env.js';
 
-const port = Number(process.env.PORT ?? 3000);
-
-app.listen(port, (error) => {
+app.listen(env.PORT, (error) => {
   if (error) {
     throw error;
   }
-  console.log(`API listening on http://localhost:${port}`);
+  console.log(`API listening on http://localhost:${env.PORT}`);
 });
