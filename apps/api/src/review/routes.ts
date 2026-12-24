@@ -16,7 +16,9 @@ const AI_REVIEWS_PER_DAY = 10;
 const submittedFiles = z.record(z.string(), z.string());
 
 async function review(userId: string, request: ReviewRequest): Promise<Reviewed> {
-  if (env.GROQ_API_KEY) {
+  // Demo visitors must not use up the free quota that students rely on.
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { isDemo: true } });
+  if (env.GROQ_API_KEY && !user?.isDemo) {
     const used = await prisma.review.count({
       where: { source: 'AI', createdAt: { gt: new Date(Date.now() - 86_400_000) }, submission: { userId } },
     });

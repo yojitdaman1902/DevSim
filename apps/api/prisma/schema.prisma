@@ -21,6 +21,8 @@ model User {
   profile      Json?
   /// Set only while the student shares their Skill Passport.
   passportSlug String? @unique
+  /// Throwaway accounts made by "Try the demo".
+  isDemo       Boolean @default(false)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   memberships  Membership[]

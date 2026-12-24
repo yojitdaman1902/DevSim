@@ -1,11 +1,12 @@
 import { type AuthResponse, loginSchema, registerSchema } from '@devsim/shared';
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { type Options, rateLimit } from 'express-rate-limit';
 
 import { prisma } from '../db.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { HttpError, parseBody } from '../http/errors.js';
+import { createDemoUser } from './demo.js';
 import { endSession, requireUserId, startSession } from './session.js';
 
 const HASH_COST = 12;
@@ -24,20 +25,34 @@ const publicUser = {
   },
 } satisfies Prisma.UserSelect;
 
-// Slows down password guessing.
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  handler: () => {
-    throw new HttpError(429, 'Too many attempts. Try again in a few minutes.');
-  },
+const WINDOW_MS = 15 * 60 * 1000;
+
+function limiter(limit: number, options: Partial<Options> = {}) {
+  return rateLimit({
+    windowMs: WINDOW_MS,
+    limit,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    // Behind the hosting proxies many visitors share an address, and we do not trust the header.
+    validate: { xForwardedForHeader: false },
+    handler: () => {
+      throw new HttpError(429, 'Too many attempts. Try again in a few minutes.');
+    },
+    ...options,
+  });
+}
+
+// Password guessing: a few failures per account, so one visitor cannot block everyone.
+const perAccount = limiter(10, {
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => String((req.body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase(),
 });
+// A generous ceiling on everything else, since an address may be shared.
+const perAddress = limiter(300);
 
 export const authRouter = Router();
 
-authRouter.post('/register', limiter, async (req, res) => {
+authRouter.post('/register', perAddress, async (req, res) => {
   const { name, email, password } = parseBody(registerSchema, req.body);
   if (bcrypt.truncates(password)) {
     throw new HttpError(400, 'Check the highlighted fields', { password: 'Use a shorter password' });
@@ -67,7 +82,7 @@ authRouter.post('/register', limiter, async (req, res) => {
   }
 });
 
-authRouter.post('/login', limiter, async (req, res) => {
+authRouter.post('/login', perAddress, perAccount, async (req, res) => {
   const { email, password } = parseBody(loginSchema, req.body);
   const found = await prisma.user.findUnique({
     where: { email },
@@ -82,6 +97,13 @@ authRouter.post('/login', limiter, async (req, res) => {
   const { passwordHash: _, ...user } = found;
   await startSession(res, user.id);
   res.json({ user } satisfies AuthResponse);
+});
+
+authRouter.post('/demo', perAddress, async (_req, res) => {
+  const userId = await createDemoUser();
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: publicUser });
+  await startSession(res, userId);
+  res.status(201).json({ user } satisfies AuthResponse);
 });
 
 authRouter.post('/logout', (_req, res) => {

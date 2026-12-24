@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import type { z } from 'zod';
 
 import { ApiError } from '../lib/api';
+import { DemoButton } from './DemoButton';
 
 interface Field {
   name: string;
@@ -58,7 +59,12 @@ export function AuthForm<T>({ title, submitLabel, fields, schema, onSubmit, foot
     <main className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="w-full max-w-sm">
         <p className="text-link text-center text-sm font-semibold">{APP_NAME}</p>
-        <h1 className="mt-2 text-center text-2xl font-semibold tracking-tight">{title}</h1>
+        <p className="text-muted mt-2 text-center text-sm">
+          A virtual software company for students. Fix real-style tickets, get your code reviewed and show the
+          work to recruiters.
+        </p>
+        <DemoButton />
+        <h1 className="mt-6 text-center text-2xl font-semibold tracking-tight">{title}</h1>
 
         <form noValidate onSubmit={handleSubmit} className="border-line bg-surface mt-6 space-y-4 rounded-xl border p-6">
           {fields.map(({ name, label, type, autoComplete }) => (

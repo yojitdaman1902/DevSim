@@ -88,6 +88,10 @@ passportRouter.get('/', async (req, res) => {
 
 passportRouter.post('/share', async (req, res) => {
   const userId = await requireUserId(req);
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { isDemo: true } });
+  if (user.isDemo) {
+    throw new HttpError(403, 'Create a free account to share your own passport');
+  }
   // Only if not already shared, so a double click keeps the same link.
   await prisma.user.updateMany({
     where: { id: userId, passportSlug: null },

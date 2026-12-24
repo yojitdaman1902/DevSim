@@ -44,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     expire,
     login: (input) => authenticate('/auth/login', input),
     register: (input) => authenticate('/auth/register', input),
+    tryDemo: () => authenticate('/auth/demo', {}),
     logout: async () => {
       await api('/auth/logout', { method: 'POST' });
       setState({ status: 'anonymous' });
