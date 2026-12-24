@@ -1,5 +1,7 @@
 # DevSim
 
+**Live:** https://devsim-navy.vercel.app (the first visit after a quiet spell takes about a minute)
+
 A full-stack TypeScript project. So far you can create an account, log in, explore your virtual company and its project, and switch between light and dark themes.
 
 ## Stack

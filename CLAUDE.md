@@ -137,8 +137,12 @@ what they create. There is no linter or frontend test yet.
   production.
 - In fetch effects, ignore answers that arrive after cleanup.
 
-Before deploying: set `NODE_ENV=production` (Secure cookie) and configure Express
-`trust proxy`, otherwise all users share one rate limit behind the hosting proxies.
+## Deployment
+
+- Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com
+  (`render.yaml`, which also applies migrations). Both use the development Neon database.
+- To do: set `TRUST_PROXY_HOPS` on Render after checking the live proxy chain. Until then
+  visitors may share one login rate limit.
 
 ## Coding conventions
 

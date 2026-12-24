@@ -49,3 +49,7 @@ Thumbs.db
 # Local, personal overrides
 *.local
 .claude/settings.local.json
+
+# Vercel CLI link
+.vercel
+.env*
