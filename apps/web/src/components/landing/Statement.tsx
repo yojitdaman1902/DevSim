@@ -25,7 +25,7 @@ export function Statement() {
   return (
     <section ref={ref} className={`bg-ink text-canvas relative ${still ? 'py-24' : 'h-[200svh]'}`}>
       <div className={still ? '' : 'sticky top-0 flex h-svh items-center'}>
-        <p aria-label={WORDS} className="mx-auto max-w-5xl px-5 text-3xl leading-snug font-bold tracking-tight sm:text-5xl">
+        <p aria-label={WORDS} className="mx-auto max-w-5xl px-5 font-serif text-4xl leading-tight font-medium sm:text-6xl">
           {still ? (
             WORDS
           ) : (
