@@ -110,7 +110,7 @@ export function RoadmapPage() {
             const guide = TICKET_GUIDE[step.key];
             if (!ticket || !guide) return null;
             const marker = {
-              done: 'bg-accent border-accent text-white',
+              done: 'bg-success border-success text-canvas',
               next: 'bg-surface border-link text-link border-2',
               later: 'bg-surface border-line text-muted',
               optional: 'bg-surface border-line text-muted border-dashed',

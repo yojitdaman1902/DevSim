@@ -1,4 +1,5 @@
 import {
+  type ActivityResponse,
   canMoveTicket,
   moveTicketSchema,
   saveFileSchema,
@@ -65,6 +66,30 @@ export const ticketsRouter = Router();
 ticketsRouter.get('/', async (req, res) => {
   const found = await findTickets(await requireUserId(req));
   res.json({ tickets: found.map((item) => item.ticket) } satisfies TicketsResponse);
+});
+
+// Declared before '/:key', which would otherwise treat "activity" as a ticket.
+ticketsRouter.get('/activity', async (req, res) => {
+  const userId = await requireUserId(req);
+  const rows = await prisma.submission.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    take: 5,
+    select: {
+      id: true,
+      createdAt: true,
+      ticket: { select: { key: true, title: true } },
+      review: { select: { verdict: true } },
+    },
+  });
+  res.json({
+    activity: rows.map((row) => ({
+      id: row.id,
+      ...row.ticket,
+      verdict: row.review?.verdict ?? null,
+      createdAt: row.createdAt.toISOString(),
+    })),
+  } satisfies ActivityResponse);
 });
 
 ticketsRouter.get('/:key', async (req, res) => {

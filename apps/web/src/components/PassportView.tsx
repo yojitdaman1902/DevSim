@@ -4,7 +4,7 @@ import { diffLines } from '../lib/diff';
 import { Card } from './ui';
 
 const marks = { same: ' ', added: '+', removed: '-' };
-const colors = { same: 'text-muted', added: 'text-link bg-canvas', removed: 'text-danger' };
+const colors = { same: 'text-muted', added: 'text-success bg-success/10', removed: 'text-danger bg-danger/10' };
 
 export function PassportView({ passport }: { passport: Passport }) {
   return (

@@ -24,7 +24,7 @@ export function DemoButton() {
         type="button"
         disabled={pending}
         onClick={() => void start()}
-        className="border-link text-link hover:bg-surface rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-60"
+        className="bg-accent hover:bg-accent-hover rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 motion-safe:transition motion-safe:hover:-translate-y-0.5 disabled:opacity-60"
       >
         {pending ? 'Preparing the demo…' : 'Try the demo, no sign-up'}
       </button>

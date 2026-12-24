@@ -14,6 +14,8 @@
   --color-accent-hover: #4338ca;
   --color-link: light-dark(#4338ca, #a5b4fc);
   --color-danger: light-dark(#b91c1c, #fca5a5);
+  --color-success: light-dark(#15803d, #4ade80);
+  --color-warning: light-dark(#a16207, #fbbf24);
 }
 
 :root {
@@ -41,4 +43,16 @@ body {
     opacity: 0;
     transform: scale(0.4);
   }
+}
+
+/* A faint blueprint grid with a soft glow, for the top of the landing page. */
+.hero-backdrop {
+  background-image:
+    radial-gradient(60rem 30rem at 50% -5%, rgb(99 102 241 / 0.35), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    3rem 3rem,
+    3rem 3rem;
 }

@@ -1,64 +1,55 @@
-import { LESSONS, type RoadmapResponse, type Ticket, type TicketsResponse, type TrainingResponse } from '@devsim/shared';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import {
+  type ActivityResponse,
+  LESSONS,
+  type RoadmapResponse,
+  type Ticket,
+  type TicketsResponse,
+  type TrainingResponse,
+} from '@devsim/shared';
+import { ArrowRight, CircleAlert, CircleCheck, Clock } from 'lucide-react';
 import { Link, Navigate } from 'react-router';
 
 import { useAuth } from '../auth/auth-context';
-import { Loading, TicketCard } from '../components/tickets';
+import { ProgressRing } from '../components/ProgressRing';
+import { TechLead } from '../components/TechLead';
+import { Loading, TicketLabel } from '../components/tickets';
 import { Card, ProgressBar } from '../components/ui';
 import { useCompany } from '../layout/useCompany';
 import { useApi } from '../lib/useApi';
 import { FadeIn } from '../motion/Animated';
 
 interface Action {
-  eyebrow: string;
-  title: string;
-  text: string;
+  message: string;
   button: string;
   to: string;
+  ticket?: Ticket;
 }
 
 /** The one thing most worth doing now, in order of urgency. */
 function nextAction(tickets: Ticket[], nextKey: string | undefined, training: boolean): Action {
-  const ticketAction = (ticket: Ticket, eyebrow: string, text: string, button: string): Action => ({
-    eyebrow,
-    title: `${ticket.key} · ${ticket.title}`,
-    text,
+  const about = (ticket: Ticket, message: string, button: string): Action => ({
+    message,
     button,
+    ticket,
     to: `/tickets/${ticket.key}`,
   });
 
   const changes = tickets.find((ticket) => ticket.changesRequested);
-  if (changes) {
-    return ticketAction(changes, 'Feedback waiting', 'Your reviewer asked for changes.', 'Read the review');
-  }
+  if (changes) return about(changes, 'Your review is back with a few changes. Take a look when you can.', 'Read the review');
   const review = tickets.find((ticket) => ticket.status === 'IN_REVIEW');
-  if (review) {
-    return ticketAction(review, 'Waiting for review', 'You handed this in but have no review yet.', 'Get your review');
-  }
+  if (review) return about(review, 'You handed this in, but it has not been reviewed yet.', 'Get your review');
   const current = tickets.find((ticket) => ticket.status === 'IN_PROGRESS');
-  if (current) {
-    return ticketAction(current, 'In progress', current.description, 'Continue');
-  }
+  if (current) return about(current, 'You are part way through this one. Ready to carry on?', 'Continue');
   if (training) {
     return {
-      eyebrow: 'Training',
-      title: 'Learn the basics first',
-      text: 'Short lessons with exercises. Then your first ticket.',
+      message: 'Welcome aboard. Let us cover the basics first, then you get a ticket.',
       button: 'Continue Training',
       to: '/training',
     };
   }
   const next = tickets.find((ticket) => ticket.key === nextKey);
-  if (next) {
-    return ticketAction(next, 'Up next', next.description, 'Start this ticket');
-  }
-  return {
-    eyebrow: 'All caught up',
-    title: 'You have nothing waiting',
-    text: 'Share your work with a Skill Passport.',
-    button: 'Open your passport',
-    to: '/passport',
-  };
+  if (next) return about(next, 'I have picked your next ticket. Read it through before you touch the code.', 'Start this ticket');
+  return { message: 'Your queue is clear. A good time to share your passport.', button: 'Open your passport', to: '/passport' };
 }
 
 export function DashboardPage() {
@@ -67,6 +58,7 @@ export function DashboardPage() {
   const tickets = useApi<TicketsResponse>('/tickets');
   const roadmap = useApi<RoadmapResponse>('/roadmap');
   const training = useApi<TrainingResponse>('/training');
+  const history = useApi<ActivityResponse>('/tickets/activity');
   const name = state.status === 'authenticated' ? state.user.name : '';
 
   // A new student answers the starting questions first.
@@ -77,64 +69,89 @@ export function DashboardPage() {
   }
   const all = tickets.data.tickets;
   const plan = roadmap.data.roadmap;
-  const done = all.filter((ticket) => ticket.status === 'DONE');
+  const done = all.filter((ticket) => ticket.status === 'DONE').length;
   const nextKey = plan.steps.find((step) => step.state === 'next')?.key;
   const action = nextAction(all, nextKey, plan.level === 'Training');
 
   return (
     <>
-      <p className="text-muted text-sm">{company.name}</p>
+      <p className="text-muted font-mono text-xs uppercase">{company.name}</p>
       <h1 className="mb-6 text-3xl font-semibold tracking-tight">Welcome, {name}</h1>
 
       <FadeIn>
-      <section aria-label="Next step" className="border-link bg-surface rounded-2xl border p-6">
-        <p className="text-link text-xs font-semibold tracking-wide uppercase">{action.eyebrow}</p>
-        <h2 className="mt-2 text-xl font-semibold tracking-tight">{action.title}</h2>
-        <p className="text-muted mt-1 max-w-prose text-sm">{action.text}</p>
-        <Link
-          to={action.to}
-          className="bg-accent hover:bg-accent-hover group mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white"
+        <section
+          aria-label="Next step"
+          className="border-link/40 bg-surface from-accent/15 rounded-2xl border bg-linear-to-br to-transparent p-6"
         >
-          {action.button}
-          <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
-        </Link>
-      </section>
+          <TechLead role="Tech Lead">
+            <p className="mt-1 text-sm">{action.message}</p>
+            {action.ticket && (
+              <div className="border-line bg-surface mt-4 rounded-xl border p-4">
+                <TicketLabel ticket={action.ticket} />
+                <p className="mt-2 font-semibold">{action.ticket.title}</p>
+                <p className="text-muted mt-1 text-sm">{action.ticket.description}</p>
+              </div>
+            )}
+            <Link
+              to={action.to}
+              className="bg-accent hover:bg-accent-hover group mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white"
+            >
+              {action.button}
+              <ArrowRight aria-hidden className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+            </Link>
+          </TechLead>
+        </section>
       </FadeIn>
 
-      <FadeIn index={2} className="mt-3 grid gap-3 sm:grid-cols-[2fr_1fr]">
+      <FadeIn index={2} className="mt-3 grid gap-3 md:grid-cols-2">
         <Card title="Your progress">
-          <div className="space-y-4">
-            <ProgressBar label="Tickets completed" value={done.length} total={all.length} />
-            <ProgressBar
-              label="Training lessons"
-              value={training.data.lessons.filter((lesson) => lesson.passed).length}
-              total={LESSONS.length}
-            />
+          <div className="flex items-center gap-5">
+            <ProgressRing value={done} total={all.length} label="tickets completed" />
+            <div className="min-w-0 flex-1 space-y-3">
+              <p className="text-sm">
+                Level <span className="text-link block text-2xl font-semibold">{plan.level}</span>
+              </p>
+              <ProgressBar
+                label="Lessons"
+                value={training.data.lessons.filter((lesson) => lesson.passed).length}
+                total={LESSONS.length}
+              />
+              <Link to="/roadmap" className="text-link inline-block text-sm hover:underline">
+                See your roadmap
+              </Link>
+            </div>
           </div>
         </Card>
-        <Card title="Level">
-          <p className="text-2xl font-semibold tracking-tight">{plan.level}</p>
-          <Link to="/roadmap" className="text-link mt-2 inline-block text-sm hover:underline">
-            See your roadmap
-          </Link>
+
+        <Card title="Your activity">
+          {!history.data?.activity.length && (
+            <p className="text-muted text-sm">{history.error ?? 'Nothing submitted yet. Your work will show up here.'}</p>
+          )}
+          <ul className="space-y-3">
+            {history.data?.activity.map((item) => {
+              const [Icon, color, label] =
+                item.verdict === 'APPROVED'
+                  ? [CircleCheck, 'text-success', 'Approved']
+                  : item.verdict
+                    ? [CircleAlert, 'text-danger', 'Changes requested']
+                    : [Clock, 'text-muted', 'Submitted'];
+              return (
+                <li key={item.id} className="flex gap-2 text-sm">
+                  <Icon aria-hidden className={`mt-0.5 size-4 shrink-0 ${color}`} />
+                  <div className="min-w-0">
+                    <Link to={`/tickets/${item.key}`} className="block truncate font-medium hover:underline">
+                      {item.title}
+                    </Link>
+                    <p className="text-muted text-xs">
+                      {label} · {new Date(item.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </Card>
       </FadeIn>
-
-      {done.length > 0 && (
-        <>
-          <h2 className="mt-8 mb-3 flex items-center gap-2 font-semibold">
-            <CircleCheck aria-hidden className="text-link size-4" />
-            Recently completed
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {done.slice(-4).map((ticket) => (
-              <li key={ticket.key}>
-                <TicketCard ticket={ticket} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
     </>
   );
 }

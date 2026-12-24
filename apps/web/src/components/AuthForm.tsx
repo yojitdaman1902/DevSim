@@ -1,9 +1,10 @@
-import { APP_NAME } from '@devsim/shared';
 import { type FormEvent, type ReactNode, useState } from 'react';
+import { Link } from 'react-router';
 import type { z } from 'zod';
 
 import { ApiError } from '../lib/api';
 import { DemoButton } from './DemoButton';
+import { Logo } from './Logo';
 
 interface Field {
   name: string;
@@ -58,7 +59,9 @@ export function AuthForm<T>({ title, submitLabel, fields, schema, onSubmit, foot
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <p className="text-link text-center text-sm font-semibold">{APP_NAME}</p>
+        <Link to="/welcome" className="flex justify-center">
+          <Logo />
+        </Link>
         <p className="text-muted mt-2 text-center text-sm">
           A virtual software company for students. Fix real-style tickets, get your code reviewed and show the
           work to recruiters.

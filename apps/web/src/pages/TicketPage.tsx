@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { ReviewCard } from '../components/ReviewCard';
-import { Loading, statusLabels, typeLabels } from '../components/tickets';
+import { Loading, statusLabels, TicketLabel } from '../components/tickets';
 import { Card } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
@@ -28,7 +28,7 @@ function Steps({ status }: { status: TicketStatus }) {
         const reached = index < current || status === 'DONE';
         return (
           <li key={step} aria-current={index === current ? 'step' : undefined} className="flex-1">
-            <div className={`h-1.5 rounded-full ${reached || index === current ? 'bg-accent' : 'bg-line'}`} />
+            <div className={`h-1.5 rounded-full ${status === 'DONE' ? 'bg-success' : reached || index === current ? 'bg-accent' : 'bg-line'}`} />
             <p className={`mt-1.5 flex items-center gap-1 text-xs ${index === current ? 'font-semibold' : 'text-muted'}`}>
               {reached && <Check aria-hidden className="size-3" />}
               {statusLabels[step]}
@@ -78,9 +78,10 @@ export function TicketPage() {
       <Link to="/tickets" className="text-link text-sm hover:underline">
         Back to the board
       </Link>
-      <p className="text-muted mt-4 text-sm">
-        {ticket.key} · {typeLabels[ticket.type]} · {ticket.project.name}
-      </p>
+      <div className="text-muted mt-4 mb-1 flex items-center gap-2 text-sm">
+        <TicketLabel ticket={ticket} />
+        <span>{ticket.project.name}</span>
+      </div>
       <h1 className="text-2xl font-semibold tracking-tight">{ticket.title}</h1>
       <Steps status={ticket.status} />
 

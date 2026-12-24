@@ -1,10 +1,11 @@
-import { APP_NAME, type CompanyResponse } from '@devsim/shared';
+import { type CompanyResponse } from '@devsim/shared';
 import { Award, GraduationCap, LayoutDashboard, LogOut, Map as MapIcon, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import * as m from 'motion/react-m';
 import { NavLink, Outlet, useLocation } from 'react-router';
 
 import { useAuth } from '../auth/auth-context';
+import { Logo } from '../components/Logo';
 import { Loading } from '../components/tickets';
 import { api, ApiError } from '../lib/api';
 import { ThemeSwitch } from '../theme/ThemeSwitch';
@@ -54,7 +55,9 @@ export function AppShell() {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
       <header className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 border-b p-4 md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:border-r md:border-b-0">
-        <p className="px-2 font-semibold tracking-tight">{APP_NAME}</p>
+        <div className="px-2">
+          <Logo />
+        </div>
 
         <nav aria-label="Main" className="order-last flex w-full flex-wrap gap-1 md:order-none md:mt-4 md:flex-col">
           {links.map(({ to, label, Icon }) => (

@@ -17,6 +17,18 @@ export interface Ticket {
   changesRequested: boolean;
 }
 
+export interface ActivityResponse {
+  /** The student's latest submissions, newest first. */
+  activity: {
+    id: string;
+    key: string;
+    title: string;
+    /** null while no review has been requested. */
+    verdict: 'APPROVED' | 'CHANGES_REQUESTED' | null;
+    createdAt: string;
+  }[];
+}
+
 export interface TicketsResponse {
   tickets: Ticket[];
 }

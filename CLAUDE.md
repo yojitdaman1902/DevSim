@@ -199,6 +199,13 @@ entry. `failedRuns` is counted by the browser.
 `POST /api/auth/demo` creates a throwaway account (`User.isDemo`, deleted after a day). Demo
 accounts get no AI reviews and cannot share a passport.
 
+## Visual identity
+
+- Logo in `components/Logo.tsx` (same mark as the favicon). Ticket numbers in monospace.
+- Color carries meaning: bug = danger, feature and passing = success, refactor = warning.
+- Maya is a fictional Tech Lead. Her greetings are pre-written; only AI reviews say "AI".
+- The landing hero is always dark; the editor stays quiet.
+
 ## Landing page
 
 `/welcome` is public. Its screenshots are in `apps/web/src/assets` (light and dark): retake

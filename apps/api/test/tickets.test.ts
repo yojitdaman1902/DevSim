@@ -6,7 +6,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 
-import { HELPDESK_FILES, type ReviewResponse, type TicketResponse, type TicketsResponse } from '@devsim/shared';
+import { HELPDESK_FILES, type ActivityResponse, type ReviewResponse, type TicketResponse, type TicketsResponse } from '@devsim/shared';
 
 import { app } from '../src/app.js';
 import { prisma } from '../src/db.js';
@@ -105,6 +105,12 @@ test('submitting needs passing tests and works only once', async () => {
   assert.equal(review?.source, 'RULES');
   const ticket = await fetch(`${base}/tickets/HD-4`, { headers: { Cookie: cookie } });
   assert.equal(((await ticket.json()) as TicketResponse).ticket.status, 'DONE');
+});
+
+test('activity lists the latest submissions with their verdict', async () => {
+  const response = await fetch(`${base}/tickets/activity`, { headers: { Cookie: cookie } });
+  const { activity } = (await response.json()) as ActivityResponse;
+  assert.deepEqual([activity[0]?.key, activity[0]?.verdict], ['HD-4', 'APPROVED']);
 });
 
 test('a student cannot mark a ticket done', async () => {
