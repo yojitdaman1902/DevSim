@@ -144,6 +144,15 @@ what they create. There is no linter or frontend test yet.
 - The six ticket texts were inserted by the `add_tickets` migration. The sample codebase must
   match them.
 
+## Code workspace
+
+- The sample project students edit is `samples/helpdesk` (its bugs are intentional: do not
+  fix them). Its file list is `HELPDESK_FILES` in shared; a test keeps them in step.
+- Only changed files are stored (`WorkspaceFile`), per student and ticket, and only while
+  the ticket is In progress.
+- Monaco is lazy-loaded and desktop only.
+- Next: run tests in the browser and submit.
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com

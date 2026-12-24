@@ -65,6 +65,12 @@ export function TicketPage() {
             </p>
           )}
         </Card>
+        <Link
+          to={`/tickets/${ticket.key}/code`}
+          className="bg-accent hover:bg-accent-hover inline-block rounded-lg px-4 py-2 text-sm font-medium text-white"
+        >
+          Open the code
+        </Link>
         <Card title="Problem">
           <p className="text-sm">{ticket.description}</p>
         </Card>

@@ -9,6 +9,7 @@ import { ProjectPage } from './pages/ProjectPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { TicketPage } from './pages/TicketPage';
 import { TicketsPage } from './pages/TicketsPage';
+import { WorkspacePage } from './workspace/WorkspacePage';
 import { RegisterPage } from './pages/RegisterPage';
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
             <Route path="/register" element={<RegisterPage />} />
           </Route>
           <Route element={<RouteGuard allow="authenticated" />}>
+            <Route path="/tickets/:key/code" element={<WorkspacePage />} />
             <Route element={<AppShell />}>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/tickets" element={<TicketsPage />} />
