@@ -13,6 +13,7 @@ import { RoadmapPage } from './pages/RoadmapPage';
 import { TicketPage } from './pages/TicketPage';
 import { TicketsPage } from './pages/TicketsPage';
 import { TrainingPage } from './pages/TrainingPage';
+import { WelcomePage } from './pages/WelcomePage';
 import { LessonPage } from './workspace/LessonPage';
 import { WorkspacePage } from './workspace/WorkspacePage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -23,6 +24,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/p/:slug" element={<PublicPassportPage />} />
+          <Route path="/welcome" element={<WelcomePage />} />
           <Route element={<RouteGuard allow="anonymous" />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

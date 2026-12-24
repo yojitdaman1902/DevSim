@@ -3,6 +3,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { api, ApiError } from '../lib/api';
 import { type Auth, AuthContext, type AuthState } from './auth-context';
+import { rememberLogin } from './session-hint';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading' });
@@ -36,6 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { user } = await api<AuthResponse>(path, { method: 'POST', body });
     setState({ status: 'authenticated', user });
   }
+
+  useEffect(() => {
+    if (state.status === 'authenticated') rememberLogin(true);
+    if (state.status === 'anonymous') rememberLogin(false);
+  }, [state.status]);
 
   const expire = useCallback(() => setState({ status: 'anonymous' }), []);
 

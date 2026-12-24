@@ -2,7 +2,7 @@ import { LESSONS, type TrainingResponse } from '@devsim/shared';
 import { Link } from 'react-router';
 
 import { Loading } from '../components/tickets';
-import { PageHeader } from '../components/ui';
+import { PageHeader, ProgressBar } from '../components/ui';
 import { useApi } from '../lib/useApi';
 
 export function TrainingPage() {
@@ -14,8 +14,11 @@ export function TrainingPage() {
   return (
     <>
       <PageHeader title="Training">
-        JavaScript basics for new joiners. {passed} of {LESSONS.length} lessons passed.
+        JavaScript basics for new joiners.
       </PageHeader>
+      <div className="mb-4">
+        <ProgressBar label="Lessons passed" value={passed} total={LESSONS.length} />
+      </div>
       <ol className="space-y-2">
         {LESSONS.map((lesson, index) => {
           const done = data.lessons[index]?.passed;

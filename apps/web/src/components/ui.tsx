@@ -41,3 +41,29 @@ export function ProjectList({ projects }: { projects: Company['projects'] }) {
     </ul>
   );
 }
+
+export function ProgressBar({ label, value, total }: { label: string; value: number; total: number }) {
+  return (
+    <div>
+      <div className="mb-1.5 flex justify-between text-sm">
+        <span>{label}</span>
+        <span className="text-muted tabular-nums">
+          {value} of {total}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={value}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        className="bg-line h-2 overflow-hidden rounded-full"
+      >
+        <div
+          className="bg-accent h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500"
+          style={{ width: `${total ? (value / total) * 100 : 0}%` }}
+        />
+      </div>
+    </div>
+  );
+}

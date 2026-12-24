@@ -13,6 +13,8 @@ export interface Ticket {
   project: { slug: string; name: string };
   /** The signed-in student's own status. */
   status: TicketStatus;
+  /** A review sent this ticket back and it has not been resubmitted. */
+  changesRequested: boolean;
 }
 
 export interface TicketsResponse {

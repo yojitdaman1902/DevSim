@@ -6,11 +6,12 @@ import {
   TICKET_GUIDE,
   type TicketsResponse,
 } from '@devsim/shared';
+import { Check } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router';
 
 import { Loading } from '../components/tickets';
-import { PageHeader } from '../components/ui';
+import { PageHeader, ProgressBar } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 
@@ -92,35 +93,59 @@ export function RoadmapPage() {
         </p>
       )}
 
+      <div className="mb-6">
+        <ProgressBar
+          label="Tickets completed"
+          value={plan.steps.filter((step) => step.state === 'done').length}
+          total={plan.steps.length}
+        />
+      </div>
+
       {!tickets.data && <Loading error={tickets.error} />}
-      <ol className="space-y-2">
+      <ol>
         {tickets.data &&
-          plan.steps.map((step) => {
+          plan.steps.map((step, index) => {
             const ticket = tickets.data?.tickets.find((item) => item.key === step.key);
             const guide = TICKET_GUIDE[step.key];
             if (!ticket || !guide) return null;
+            const marker = {
+              done: 'bg-accent border-accent text-white',
+              next: 'border-link text-link border-2',
+              later: 'border-line text-muted',
+              optional: 'border-line text-muted border-dashed',
+            }[step.state];
             return (
-              <li
-                key={step.key}
-                className={`bg-surface rounded-xl border p-4 text-sm ${step.state === 'next' ? 'border-link' : 'border-line'}`}
-              >
-                <div className="flex justify-between gap-3">
-                  <Link to={`/tickets/${step.key}`} className="font-medium hover:underline">
-                    {ticket.title}
-                  </Link>
-                  <span className="text-muted shrink-0">{stateLabels[step.state]}</span>
+              <li key={step.key} className="flex gap-3">
+                {/* The marker and the line below it draw the path. */}
+                <div className="flex flex-col items-center">
+                  <span className={`bg-surface grid size-8 shrink-0 place-items-center rounded-full border text-xs font-semibold ${marker}`}>
+                    {step.state === 'done' ? <Check aria-hidden className="size-4" /> : index + 1}
+                  </span>
+                  {index < plan.steps.length - 1 && <span aria-hidden className="bg-line w-px flex-1" />}
                 </div>
-                <p className="text-muted mt-1">
-                  {guide.skill}: {guide.tip}{' '}
-                  <a
-                    href={LESSONS.find((lesson) => lesson.id === guide.lesson)?.reading}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-link hover:underline"
-                  >
-                    Read first
-                  </a>
-                </p>
+                <div
+                  className={`bg-surface mb-3 flex-1 rounded-xl border p-4 text-sm ${step.state === 'next' ? 'border-link shadow-sm' : 'border-line'}`}
+                >
+                  <div className="flex justify-between gap-3">
+                    <Link to={`/tickets/${step.key}`} className="font-medium hover:underline">
+                      {ticket.title}
+                    </Link>
+                    <span className={`shrink-0 ${step.state === 'next' ? 'text-link font-medium' : 'text-muted'}`}>
+                      {stateLabels[step.state]}
+                    </span>
+                  </div>
+                  <p className="text-muted mt-1">
+                    {guide.skill}: {guide.tip}{' '}
+                    <a
+                      href={LESSONS.find((lesson) => lesson.id === guide.lesson)?.reading}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-link hover:underline"
+                    >
+                      Read first
+                    </a>
+                  </p>
+                </div>
               </li>
             );
           })}

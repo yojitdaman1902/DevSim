@@ -26,6 +26,12 @@ async function findTickets(userId: string, key?: string) {
     include: {
       project: { select: { slug: true, name: true } },
       progress: { where: { userId }, select: { status: true } },
+      submissions: {
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+        select: { review: { select: { verdict: true } } },
+      },
     },
   });
 
@@ -39,6 +45,9 @@ async function findTickets(userId: string, key?: string) {
       criteria: row.criteria,
       project: row.project,
       status: row.progress[0]?.status ?? 'TODO',
+      changesRequested:
+        row.progress[0]?.status === 'IN_PROGRESS' &&
+        row.submissions[0]?.review?.verdict === 'CHANGES_REQUESTED',
     } satisfies Ticket,
   }));
 }

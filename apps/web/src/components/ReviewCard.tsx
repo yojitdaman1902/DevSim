@@ -1,13 +1,22 @@
 import type { Review } from '@devsim/shared';
+import { CircleAlert, CircleCheck } from 'lucide-react';
 
 import { Card } from './ui';
 
 export function ReviewCard({ review }: { review: Review }) {
   return (
     <Card title={review.source === 'AI' ? 'AI Tech Lead review' : 'Automatic checks'}>
-      <p className={`font-medium ${review.verdict === 'APPROVED' ? 'text-link' : 'text-danger'}`}>
-        {review.verdict === 'APPROVED' ? 'Approved' : 'Changes requested'}
-      </p>
+      {review.verdict === 'APPROVED' ? (
+        <p className="text-link flex items-center gap-2 text-lg font-semibold">
+          <CircleCheck aria-hidden className="pop size-6" />
+          Approved
+        </p>
+      ) : (
+        <p className="text-danger flex items-center gap-2 text-lg font-semibold">
+          <CircleAlert aria-hidden className="size-6" />
+          Changes requested
+        </p>
+      )}
       <p className="mt-1 text-sm">{review.summary}</p>
 
       {review.comments.length > 0 && (

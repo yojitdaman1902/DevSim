@@ -1,4 +1,5 @@
 import type { TestResult } from '@devsim/shared';
+import { CircleCheck } from 'lucide-react';
 
 export function TestPanel({ results, error }: { results: TestResult[] | undefined; error: string }) {
   if (!results && !error) return null;
@@ -8,7 +9,8 @@ export function TestPanel({ results, error }: { results: TestResult[] | undefine
       {error && <p className="text-danger">{error}</p>}
       {results && (
         <>
-          <p className="mb-2 font-medium">
+          <p className="mb-2 flex items-center gap-2 font-medium">
+            {results.every((result) => result.passed) && <CircleCheck aria-hidden className="pop text-link size-5" />}
             {results.filter((result) => result.passed).length} of {results.length} tests passed
           </p>
           <ul className="space-y-1">

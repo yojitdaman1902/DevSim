@@ -198,6 +198,11 @@ entry. `failedRuns` is counted by the browser.
 `POST /api/auth/demo` creates a throwaway account (`User.isDemo`, deleted after a day). Demo
 accounts get no AI reviews and cannot share a passport.
 
+## Landing page
+
+`/welcome` is public. Its screenshots are in `apps/web/src/assets` (light and dark): retake
+them when the editor or passport changes a lot.
+
 ## Deployment
 
 - Web: https://devsim-navy.vercel.app (`vercel.json`). API: https://devsim-api.onrender.com
