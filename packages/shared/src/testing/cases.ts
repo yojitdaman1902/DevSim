@@ -17,7 +17,7 @@ export function equal(actual: unknown, expected: unknown): void {
 export function call(load: Load, path: string, name: string, ...args: unknown[]): unknown {
   const fn = load(path)[name];
   if (typeof fn !== 'function') {
-    throw new Error(`${path}.ts should export a function called ${name}`);
+    throw new Error(`Your code should export a function called ${name}`);
   }
   return fn(...(args as never[]));
 }

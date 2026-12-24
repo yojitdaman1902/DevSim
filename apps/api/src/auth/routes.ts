@@ -20,6 +20,7 @@ const publicUser = {
   id: true,
   name: true,
   email: true,
+  isDemo: true,
   memberships: {
     select: { role: true, company: { select: { slug: true, name: true } } },
   },

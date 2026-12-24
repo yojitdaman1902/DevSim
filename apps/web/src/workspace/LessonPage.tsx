@@ -66,6 +66,13 @@ function LessonWorkspace({ lesson, next, initialCode, initiallyPassed }: LessonW
   const tests = useTestRun();
   const [passed, setPassed] = useState(initiallyPassed);
   const [error, setError] = useState('');
+  const [editor, setEditor] = useState({ version: 0, code: initialCode });
+
+  function startOver() {
+    if (!window.confirm('Replace your code with the starting code?')) return;
+    setEditor({ version: editor.version + 1, code: lesson.starter });
+    change(lesson.file, lesson.starter);
+  }
 
   // Records the pass as soon as every test succeeds.
   useEffect(() => {
@@ -103,6 +110,9 @@ function LessonWorkspace({ lesson, next, initialCode, initiallyPassed }: LessonW
         <p role="status" className={`ml-auto shrink-0 ${state === 'failed' ? 'text-danger' : 'text-muted'}`}>
           {saveLabels[state]}
         </p>
+        <button type="button" onClick={startOver} className="text-muted hover:text-ink shrink-0">
+          Start over
+        </button>
         <button
           type="button"
           disabled={tests.running}
@@ -143,7 +153,7 @@ function LessonWorkspace({ lesson, next, initialCode, initiallyPassed }: LessonW
         <div className="flex min-h-0 min-w-0 flex-col">
           <div className="min-h-0 flex-1">
             <Suspense fallback={<p className="text-muted p-4 text-sm">Loading the editor…</p>}>
-              <CodeEditor files={{ [lesson.file]: initialCode }} path={lesson.file} readOnly={false} onChange={change} />
+              <CodeEditor key={editor.version} files={{ [lesson.file]: editor.code }} path={lesson.file} readOnly={false} onChange={change} />
             </Suspense>
           </div>
           <TestPanel results={tests.results} error={tests.error} />

@@ -1,4 +1,4 @@
-import { buildRoadmap, type Profile, profileSchema, type RoadmapResponse } from '@devsim/shared';
+import { buildRoadmap, LESSONS, type Profile, profileSchema, type RoadmapResponse } from '@devsim/shared';
 import { Router } from 'express';
 
 import { requireUserId } from '../auth/session.js';
@@ -13,7 +13,8 @@ async function respond(userId: string, profile: Profile | null): Promise<Roadmap
     select: { failedRuns: true, ticket: { select: { key: true } } },
   });
   const completions = submissions.map((item) => ({ key: item.ticket.key, failedRuns: item.failedRuns }));
-  return { profile, roadmap: buildRoadmap(profile, completions) };
+  const passed = await prisma.lessonProgress.count({ where: { userId, passed: true } });
+  return { profile, roadmap: buildRoadmap(profile, completions, passed >= LESSONS.length) };
 }
 
 export const roadmapRouter = Router();

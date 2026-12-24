@@ -18,6 +18,7 @@ export function DashboardPage() {
   if (roadmap.data && !roadmap.data.profile) return <Navigate to="/roadmap" replace />;
 
   const nextKey = roadmap.data?.roadmap?.steps.find((step) => step.state === 'next')?.key;
+  const training = roadmap.data?.roadmap?.level === 'Training';
   const current =
     data?.tickets.find((ticket) => ticket.status === 'IN_PROGRESS') ??
     data?.tickets.find((ticket) => ticket.key === nextKey);
@@ -38,11 +39,19 @@ export function DashboardPage() {
       )}
 
       <h2 className="mb-3 font-semibold">
-        {current?.status === 'IN_PROGRESS' ? 'Your current ticket' : 'Next ticket'}
+        {current?.status === 'IN_PROGRESS' ? 'Your current ticket' : training ? 'Next step' : 'Next ticket'}
       </h2>
+      {training && !current && (
+        <p className="text-sm">
+          <Link to="/training" className="text-link font-medium hover:underline">
+            Continue Training
+          </Link>{' '}
+          to unlock your first ticket suggestion.
+        </p>
+      )}
       {!data && <Loading error={error} />}
       {current && <TicketCard ticket={current} />}
-      {data && !current && <p className="text-muted text-sm">No ticket is waiting for you.</p>}
+      {data && !current && !training && <p className="text-muted text-sm">No ticket is waiting for you.</p>}
 
       <h2 className="mt-8 mb-3 font-semibold">Projects</h2>
       <ProjectList projects={company.projects} />

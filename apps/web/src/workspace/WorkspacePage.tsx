@@ -48,6 +48,8 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
   }, [tests.results, tests.passed, failedKey]);
   const edits = useRef<Record<string, string>>({}); // what is in the editor right now
   const [submitting, setSubmitting] = useState(false);
+  // Set by "Reset file": the editor is rebuilt from these contents.
+  const [reset, setReset] = useState<{ version: number; files: Record<string, string> }>();
   const [path, setPath] = useState<string>('README.md');
   const [error, setError] = useState('');
 
@@ -66,6 +68,13 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
     tests.clear(); // old results no longer describe the code
     save(file, content);
   };
+
+  function resetFile() {
+    const original = originalFiles[path] ?? '';
+    if (!window.confirm(`Undo all your changes to ${path}?`)) return;
+    setReset({ version: (reset?.version ?? 0) + 1, files: { ...files, ...edits.current, [path]: original } });
+    change(path, original);
+  }
 
   async function submit() {
     if (!tests.results) return;
@@ -107,6 +116,14 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
         <p role="status" className={`ml-auto shrink-0 ${state === 'failed' ? 'text-danger' : 'text-muted'}`}>
           {status === 'IN_PROGRESS' ? saveLabels[state] : `Read only · ${statusLabels[status]}`}
         </p>
+        {status === 'IN_PROGRESS' && !tests.passed && (
+          <span className="text-muted shrink-0 text-xs">Pass all tests to submit</span>
+        )}
+        {status === 'IN_PROGRESS' && (
+          <button type="button" onClick={resetFile} className="text-muted hover:text-ink shrink-0">
+            Reset file
+          </button>
+        )}
         <button
           type="button"
           disabled={tests.running}
@@ -167,7 +184,7 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
         <div className="flex min-h-0 min-w-0 flex-col">
           <div className="min-h-0 flex-1">
             <Suspense fallback={<p className="text-muted p-4 text-sm">Loading the editor…</p>}>
-              <CodeEditor files={files} path={path} readOnly={status !== 'IN_PROGRESS'} onChange={change} />
+              <CodeEditor key={reset?.version ?? 0} files={reset?.files ?? files} path={path} readOnly={status !== 'IN_PROGRESS'} onChange={change} />
             </Suspense>
           </div>
           <TestPanel results={tests.results} error={tests.error} />

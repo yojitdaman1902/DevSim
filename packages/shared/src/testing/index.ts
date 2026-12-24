@@ -47,7 +47,10 @@ async function runCases(cases: TestCase[], files: Record<string, string>): Promi
       await run(load);
       results.push({ name, passed: true });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      let message = error instanceof Error ? error.message : String(error);
+      if (error instanceof SyntaxError) {
+        message = `Syntax error: ${message}. Look for the red underline in the editor.`;
+      }
       results.push({ name, passed: false, message: message.slice(0, 300) });
     }
   }

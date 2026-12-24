@@ -83,6 +83,18 @@ export function AppShell() {
       </header>
 
       <main className="w-full max-w-4xl px-4 py-8 md:px-10">
+        {state.status === 'authenticated' && state.user.isDemo && (
+          <p className="border-link bg-surface mb-6 rounded-xl border p-3 text-sm">
+            You are in the demo, with sample data.{' '}
+            <button
+              type="button"
+              onClick={() => void logout().then(() => window.location.assign('/register'))}
+              className="text-link font-medium hover:underline"
+            >
+              Create a free account
+            </button>
+          </p>
+        )}
         {problem && (
           <p role="alert" className="text-danger mb-4 text-sm">
             {problem}

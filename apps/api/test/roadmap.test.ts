@@ -37,3 +37,14 @@ test('finishing everything leaves no next ticket', () => {
   const all = Object.keys(TICKET_GUIDE).map((key) => ({ key, failedRuns: 1 }));
   assert.equal(next(profile('basics', 'none'), all), undefined);
 });
+
+test('a beginner is sent to Training until it is finished', () => {
+  const beginner = profile('none', 'none');
+  assert.equal(next(beginner), undefined);
+  assert.equal(buildRoadmap(beginner, [], true).level, 'Starter');
+});
+
+test('no "moved up" note for someone already at the top', () => {
+  const top = profile('typescript', 'several');
+  assert.equal(buildRoadmap(top, [{ key: 'HD-11', failedRuns: 0 }]).note, null);
+});

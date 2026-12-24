@@ -47,30 +47,33 @@ export interface Roadmap {
 }
 
 /** `completions` must be oldest first. */
-export function buildRoadmap(profile: Profile, completions: Completion[]): Roadmap {
+export function buildRoadmap(profile: Profile, completions: Completion[], trainingDone = false): Roadmap {
   const start = LEVELS.indexOf(startingLevel(profile));
   const last = completions.at(-1);
   let rank = Math.max(start, 1); // tickets begin at Starter
   let note: string | null = null;
+  const before = rank;
 
   if (last) {
     const solved = TICKET_GUIDE[last.key]?.difficulty ?? rank;
     if (last.failedRuns === 0) {
       rank = Math.min(Math.max(rank, solved) + 1, 3);
-      note = `You passed ${last.key} on the first try, so we moved you up.`;
+      if (rank > before) note = `You passed ${last.key} on the first try, so we moved you up.`;
     } else if (last.failedRuns >= 3) {
       rank = Math.max(solved - 1, 1);
-      note = `${last.key} took a few tries, so here is something to build confidence.`;
+      if (rank < before) note = `${last.key} took a few tries, so here is something to build confidence.`;
     }
   }
 
   const done = new Set(completions.map((item) => item.key));
   const all = Object.entries(TICKET_GUIDE).sort(([, a], [, b]) => a.difficulty - b.difficulty);
   const open = all.filter(([key]) => !done.has(key));
-  const next = (open.find(([, guide]) => guide.difficulty >= rank) ?? open.at(-1))?.[0];
+  // Someone new to JavaScript starts with lessons, not a ticket.
+  const inTraining = start === 0 && !last && !trainingDone;
+  const next = inTraining ? undefined : (open.find(([, guide]) => guide.difficulty >= rank) ?? open.at(-1))?.[0];
 
   return {
-    level: start === 0 && !last ? 'Training' : (LEVELS[rank] ?? 'Starter'),
+    level: inTraining ? 'Training' : (LEVELS[rank] ?? 'Starter'),
     note,
     steps: all.map(([key, { difficulty }]) => ({
       key,

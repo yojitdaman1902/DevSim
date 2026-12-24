@@ -21,6 +21,8 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  /** A throwaway account from "Try the demo". */
+  isDemo: boolean;
   memberships: {
     role: 'MEMBER' | 'ADMIN';
     company: { slug: string; name: string };

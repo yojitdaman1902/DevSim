@@ -11,7 +11,13 @@ const test = (name: string, fn: string, args: unknown[], expected: unknown): Tes
 
 const value = (name: string, expected: unknown): TestCase => ({
   name: `${name} is ${JSON.stringify(expected)}`,
-  run: (load) => equal((load(file) as Record<string, unknown>)[name], expected),
+  run: (load) => {
+    const actual = (load(file) as Record<string, unknown>)[name];
+    if (actual === undefined) {
+      throw new Error(`Nothing called ${name} is exported. Start the line with: export const ${name}`);
+    }
+    equal(actual, expected);
+  },
 });
 
 const report = { id: 7, title: 'Printer', status: 'Open', priority: 'High' };
