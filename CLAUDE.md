@@ -168,8 +168,8 @@ Before deploying: set `NODE_ENV=production` (Secure cookie) and configure Expres
 
 - From the tickets step on, the owner writes one small piece in each step and you review it.
   Offer a well-bounded task and wait for their attempt.
-- The owner is open about using AI (commits credit Claude). Explain decisions well enough
-  that they can defend them in an interview.
+- Do not add Claude as co-author or add AI attribution lines to commits or pull requests.
+- Explain decisions well enough that the owner can defend them in an interview.
 - Inspect the existing code first. Preserve working code; no unrelated refactoring.
 - Make reasonable technical decisions independently; ask only when the answer changes the
   work.
