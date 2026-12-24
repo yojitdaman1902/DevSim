@@ -1,0 +1,18 @@
+:root {
+  /* light-dark() follows the operating system's theme. */
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  color: light-dark(#171717, #ededed);
+  background: light-dark(#ffffff, #0a0a0a);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  text-align: center;
+}

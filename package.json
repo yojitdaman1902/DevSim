@@ -1,0 +1,18 @@
+{
+  "name": "devsim",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm build:shared && pnpm -r --parallel dev",
+    "dev:web": "pnpm build:shared && pnpm --filter \"@devsim/web...\" --parallel dev",
+    "dev:api": "pnpm build:shared && pnpm --filter \"@devsim/api...\" --parallel dev",
+    "build": "pnpm -r build",
+    "build:shared": "pnpm --filter @devsim/shared build",
+    "typecheck": "pnpm build:shared && pnpm -r typecheck"
+  }
+}

@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Versions used by more than one package. Reference them with "catalog:".
+catalog:
+  typescript: ~6.0.3
+  '@types/node': ^24.19.5
+
+# Only these dependencies may run install scripts.
+allowBuilds:
+  esbuild: true
