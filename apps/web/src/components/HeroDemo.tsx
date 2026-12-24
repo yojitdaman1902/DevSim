@@ -33,7 +33,7 @@ export function HeroDemo() {
           <span className="bg-success size-2.5 rounded-full" />
           <span className="text-muted ml-2 font-mono text-xs">HD-4 · closeReport.ts</span>
         </div>
-        <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 sm:text-sm sm:leading-7">
+        <pre className="overflow-x-auto p-4 font-mono text-[10px] leading-6 sm:text-sm sm:leading-7">
           <span className="text-link">export function</span> closeReport(report) {'{'}
           {'\n'}
           <span className="bg-success/10 text-success block min-h-6 sm:min-h-7">

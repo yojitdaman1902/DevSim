@@ -1,5 +1,6 @@
-import { Code2, GraduationCap, type LucideIcon, Map as MapIcon, MessagesSquare } from 'lucide-react';
-import { Link, Navigate } from 'react-router';
+import { useScroll } from 'motion/react';
+import * as m from 'motion/react-m';
+import { Navigate } from 'react-router';
 
 import editorDark from '../assets/editor-dark.png';
 import editorLight from '../assets/editor-light.png';
@@ -7,18 +8,19 @@ import passportDark from '../assets/passport-dark.png';
 import passportLight from '../assets/passport-light.png';
 import { useAuth } from '../auth/auth-context';
 import { DemoButton } from '../components/DemoButton';
-import { HeroDemo } from '../components/HeroDemo';
-import { Logo } from '../components/Logo';
-import { FadeIn, Reveal } from '../motion/Animated';
+import { Intro } from '../components/landing/Intro';
+import { Steps } from '../components/landing/Steps';
+import { Reveal } from '../motion/Animated';
 import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { useIsDark } from '../workspace/useIsDark';
 
-const features: [LucideIcon, string, string, string][] = [
-  [MapIcon, 'text-link', 'A path that fits you', 'Three questions place you. Your results move you up or down.'],
-  [GraduationCap, 'text-warning', 'Start from zero', 'Ten short JavaScript lessons with exercises, if you need them.'],
-  [Code2, 'text-success', 'Real tickets', 'Bugs, features and a refactor in one small company codebase.'],
-  [MessagesSquare, 'text-danger', 'Code review', 'Comments on the exact lines you changed, from an AI Tech Lead.'],
-];
+/** A thin line showing how far down the page you are. */
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  return (
+    <m.div aria-hidden style={{ scaleX: scrollYProgress }} className="bg-accent fixed inset-x-0 top-0 z-50 h-1 origin-left" />
+  );
+}
 
 function Screenshot({ src, alt }: { src: string; alt: string }) {
   return (
@@ -34,71 +36,53 @@ export function WelcomePage() {
 
   return (
     <>
-      {/* Always dark: color-scheme switches every color token inside it. */}
-      <div style={{ colorScheme: 'dark' }} className="hero-backdrop text-ink bg-[#0b0b12]">
-        <div className="mx-auto max-w-6xl px-4">
-          <header className="flex items-center justify-between py-4">
-            <Logo />
-            <Link to="/login" className="border-line hover:border-link rounded-lg border px-3 py-1.5 text-sm font-medium">
-              Log in
-            </Link>
-          </header>
-
-          <section className="grid items-center gap-10 py-14 lg:grid-cols-[1fr_1fr] lg:py-24">
-            <FadeIn className="text-center lg:text-left">
-              <p className="text-link mb-4 font-mono text-xs tracking-wider uppercase">A virtual software company</p>
-              <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-                Practise the job{' '}
-                <span className="bg-linear-to-r from-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">
-                  before you get it.
-                </span>
-              </h1>
-              <p className="text-muted mx-auto mt-5 max-w-md text-lg lg:mx-0">
-                Fix tickets, get your code reviewed and show recruiters what you can do.
-              </p>
-              <div className="lg:[&>div]:text-left">
-                <DemoButton />
-              </div>
-              <p className="mt-4 text-sm">
-                or{' '}
-                <Link to="/register" className="text-link font-medium hover:underline">
-                  create a free account
-                </Link>
-              </p>
-            </FadeIn>
-            <FadeIn index={3} className="min-w-0">
-              <HeroDemo />
-            </FadeIn>
-          </section>
-        </div>
-      </div>
+      <ScrollProgress />
+      <Intro />
 
       <main className="mx-auto max-w-5xl px-4">
-        <ul className="grid gap-3 py-16 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map(([Icon, color, title, text]) => (
-            <li key={title}>
-              <Reveal className="border-line bg-surface h-full rounded-xl border p-5">
-                <Icon aria-hidden className={`size-6 ${color}`} />
-                <h2 className="mt-3 font-semibold">{title}</h2>
-                <p className="text-muted mt-1 text-sm">{text}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
+        <Steps />
 
-        <section className="pb-16">
-          <h2 className="mb-6 text-center text-2xl font-semibold tracking-tight">Work in the browser</h2>
+        <section className="pb-20">
           <Reveal>
+            <h2 className="mb-6 text-center text-3xl font-semibold tracking-tight">Work in the browser</h2>
             <Screenshot src={dark ? editorDark : editorLight} alt="The code editor" />
           </Reveal>
         </section>
         <section className="pb-20">
-          <h2 className="mb-2 text-center text-2xl font-semibold tracking-tight">Evidence, not certificates</h2>
-          <p className="text-muted mx-auto mb-6 max-w-lg text-center text-sm">
-            A recruiter sees the change you made and the review it received. No made-up skill percentages.
-          </p>
           <Reveal>
+            <h2 className="mb-2 text-center text-3xl font-semibold tracking-tight">Evidence, not certificates</h2>
+            <p className="text-muted mx-auto mb-6 max-w-lg text-center text-sm">
+              A recruiter sees the change you made and the review it received.
+            </p>
             <Screenshot src={dark ? passportDark : passportLight} alt="A Skill Passport showing a code change" />
+          </Reveal>
+        </section>
+
+        <section className="py-24 text-center">
+          <Reveal>
+            <h2 className="text-4xl font-semibold tracking-tight sm:text-6xl">
+              Your first ticket is{' '}
+              <span className="relative inline-block">
+                waiting.
+                {/* A hand-drawn stroke that draws itself when it scrolls into view. */}
+                <svg aria-hidden viewBox="0 0 200 14" preserveAspectRatio="none" className="text-link absolute -bottom-3 left-0 h-3 w-full">
+                  <m.path
+                    d="M3 10C44 4 104 2 197 6M38 12c34-4 72-5 112-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    whileInView={{ pathLength: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.9, delay: 0.3 }}
+                  />
+                </svg>
+              </span>
+            </h2>
+            <div className="mt-6">
+              <DemoButton />
+            </div>
           </Reveal>
         </section>
 

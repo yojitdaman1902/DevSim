@@ -205,6 +205,8 @@ accounts get no AI reviews and cannot share a passport.
 - Color carries meaning: bug = danger, feature and passing = success, refactor = warning.
 - Maya is a fictional Tech Lead. Her greetings are pre-written; only AI reviews say "AI".
 - The landing hero is always dark; the editor stays quiet.
+- `components/landing`: the pinned scroll intro and stacking steps, with a still version for
+  reduced motion. Keep "Try the demo" usable before any scrolling.
 
 ## Landing page
 

@@ -15,8 +15,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const hidden = { opacity: 0, y: 10 };
-const shown = { opacity: 1, y: 0 };
+const hidden = { opacity: 0, y: 14, filter: 'blur(8px)' };
+const shown = { opacity: 1, y: 0, filter: 'blur(0px)' };
 
 /** Fades in, in turn: give each item in a list its position. */
 export function FadeIn({ children, index = 0, className }: { children: ReactNode; index?: number; className?: string }) {
