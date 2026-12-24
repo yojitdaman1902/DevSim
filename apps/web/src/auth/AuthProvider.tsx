@@ -1,5 +1,5 @@
 import type { AuthResponse } from '@devsim/shared';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { api, ApiError } from '../lib/api';
 import { type Auth, AuthContext, type AuthState } from './auth-context';
@@ -37,8 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'authenticated', user });
   }
 
+  const expire = useCallback(() => setState({ status: 'anonymous' }), []);
+
   const auth: Auth = {
     state,
+    expire,
     login: (input) => authenticate('/auth/login', input),
     register: (input) => authenticate('/auth/register', input),
     logout: async () => {

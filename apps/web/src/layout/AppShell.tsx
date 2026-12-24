@@ -1,0 +1,103 @@
+import { APP_NAME, type CompanyResponse } from '@devsim/shared';
+import { Building2, FolderKanban, LayoutDashboard, LogOut } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
+
+import { useAuth } from '../auth/auth-context';
+import { api, ApiError } from '../lib/api';
+import { ThemeSwitch } from '../theme/ThemeSwitch';
+import type { Company } from './useCompany';
+
+const links = [
+  { to: '/', label: 'Dashboard', Icon: LayoutDashboard },
+  { to: '/company', label: 'Company', Icon: Building2 },
+  { to: '/projects', label: 'Projects', Icon: FolderKanban },
+];
+
+export function AppShell() {
+  const { state, logout, expire } = useAuth();
+  const { pathname } = useLocation();
+  const [company, setCompany] = useState<Company>();
+  const [error, setError] = useState('');
+
+  const slug = state.status === 'authenticated' ? state.user.memberships[0]?.company.slug : undefined;
+
+  useEffect(() => {
+    if (!slug) return;
+    let ignore = false; // a late answer must not overwrite a newer one
+
+    api<CompanyResponse>(`/companies/${slug}`).then(
+      (data) => {
+        if (!ignore) setCompany(data.company);
+      },
+      (reason: unknown) => {
+        if (ignore) return;
+        if (reason instanceof ApiError && reason.status === 401) {
+          expire();
+        } else {
+          setError(reason instanceof Error ? reason.message : 'Could not load your company');
+        }
+      },
+    );
+
+    return () => {
+      ignore = true;
+    };
+  }, [slug, expire]);
+
+  const problem = slug ? error : 'You are not a member of a company yet.';
+
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+      <header className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 border-b p-4 md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:border-r md:border-b-0">
+        <p className="px-2 font-semibold tracking-tight">{APP_NAME}</p>
+
+        <nav aria-label="Main" className="order-last flex w-full gap-1 md:order-none md:mt-4 md:flex-col">
+          {links.map(({ to, label, Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className="text-muted hover:text-ink aria-[current=page]:bg-line aria-[current=page]:text-ink flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium motion-safe:transition-colors"
+            >
+              <Icon aria-hidden className="size-4" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 md:mt-auto md:flex-col md:items-stretch">
+          <ThemeSwitch />
+          <button
+            type="button"
+            onClick={() => logout().catch(() => setError('Could not log out. Try again.'))}
+            className="text-muted hover:text-ink flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium"
+          >
+            <LogOut aria-hidden className="size-4" />
+            Log out
+          </button>
+        </div>
+      </header>
+
+      <main className="w-full max-w-4xl px-4 py-8 md:px-10">
+        {problem && (
+          <p role="alert" className="text-danger mb-4 text-sm">
+            {problem}
+          </p>
+        )}
+        {company ? (
+          // The key restarts the entry animation on each page.
+          <div key={pathname} className="page-enter">
+            <Outlet context={company} />
+          </div>
+        ) : (
+          !problem && (
+            <p role="status" className="text-muted text-sm">
+              Loading your company…
+            </p>
+          )
+        )}
+      </main>
+    </div>
+  );
+}

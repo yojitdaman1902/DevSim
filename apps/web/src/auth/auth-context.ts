@@ -12,6 +12,8 @@ export interface Auth {
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  /** Call when the server says the session has ended. */
+  expire: () => void;
 }
 
 export const AuthContext = createContext<Auth | null>(null);
