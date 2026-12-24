@@ -86,6 +86,21 @@ test('the file list matches the sample project', () => {
   assert.deepEqual([...HELPDESK_FILES].sort(), ['README.md', ...onDisk].sort());
 });
 
+test('submitting needs passing tests and works only once', async () => {
+  const submit = (passed: boolean) =>
+    fetch(`${base}/tickets/HD-4/submissions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({ results: [{ name: 'a', passed }] }),
+    });
+
+  assert.equal((await move('HD-4', 'IN_PROGRESS')).status, 200);
+  assert.equal((await move('HD-4', 'IN_REVIEW')).status, 409);
+  assert.equal((await submit(false)).status, 409);
+  assert.equal((await submit(true)).status, 201);
+  assert.equal((await submit(true)).status, 409);
+});
+
 test('a student cannot mark a ticket done', async () => {
   assert.equal((await move('HD-1', 'DONE')).status, 409);
 });

@@ -22,6 +22,7 @@ model User {
   memberships  Membership[]
   tickets      TicketProgress[]
   files        WorkspaceFile[]
+  submissions  Submission[]
 }
 
 model Company {
@@ -89,6 +90,7 @@ model Ticket {
   project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   progress    TicketProgress[]
   files       WorkspaceFile[]
+  submissions Submission[]
 }
 
 /// One student's own progress on a ticket. No row means TODO.
@@ -114,4 +116,18 @@ model WorkspaceFile {
   ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@id([userId, ticketId, path])
+}
+
+/// What a student handed in: their changed files and the test results their browser reported.
+model Submission {
+  id        String   @id @default(cuid())
+  userId    String
+  ticketId  String
+  files     Json
+  results   Json
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([userId, ticketId])
 }

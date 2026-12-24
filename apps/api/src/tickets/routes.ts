@@ -2,6 +2,8 @@ import {
   canMoveTicket,
   moveTicketSchema,
   saveFileSchema,
+  type SubmissionsResponse,
+  submitSchema,
   type Ticket,
   type TicketResponse,
   type TicketsResponse,
@@ -101,4 +103,46 @@ ticketsRouter.put('/:key/files', async (req, res) => {
     update: { content },
   });
   res.status(204).end();
+});
+
+ticketsRouter.get('/:key/submissions', async (req, res) => {
+  const userId = await requireUserId(req);
+  const { id: ticketId } = await findTicket(userId, req.params.key);
+  const rows = await prisma.submission.findMany({
+    where: { userId, ticketId },
+    orderBy: { createdAt: 'desc' },
+  });
+  res.json({
+    submissions: rows.map((row) => ({
+      id: row.id,
+      createdAt: row.createdAt.toISOString(),
+      tests: submitSchema.shape.results.parse(row.results).length,
+    })),
+  } satisfies SubmissionsResponse);
+});
+
+ticketsRouter.post('/:key/submissions', async (req, res) => {
+  const userId = await requireUserId(req);
+  const { results } = parseBody(submitSchema, req.body);
+  const { id: ticketId, ticket } = await findTicket(userId, req.params.key);
+
+  if (!results.every((result) => result.passed)) {
+    throw new HttpError(409, 'All tests must pass before you submit');
+  }
+  // The server copies the saved files itself, so the record matches what is stored.
+  const saved = await prisma.workspaceFile.findMany({ where: { userId, ticketId } });
+  const files = Object.fromEntries(saved.map((row) => [row.path, row.content]));
+
+  await prisma.$transaction(async (tx) => {
+    // Matching on the status means two quick clicks cannot submit twice.
+    const moved = await tx.ticketProgress.updateMany({
+      where: { userId, ticketId, status: 'IN_PROGRESS' },
+      data: { status: 'IN_REVIEW' },
+    });
+    if (moved.count === 0) {
+      throw new HttpError(409, 'Only a ticket in progress can be submitted');
+    }
+    await tx.submission.create({ data: { userId, ticketId, files, results } });
+  });
+  res.status(201).json({ ticket: { ...ticket, status: 'IN_REVIEW' } } satisfies TicketResponse);
 });
