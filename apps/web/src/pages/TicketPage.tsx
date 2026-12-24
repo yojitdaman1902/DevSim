@@ -1,4 +1,10 @@
-import { canMoveTicket, TICKET_STATUSES, type TicketResponse, type TicketStatus } from '@devsim/shared';
+import {
+  canMoveTicket,
+  type SubmissionsResponse,
+  TICKET_STATUSES,
+  type TicketResponse,
+  type TicketStatus,
+} from '@devsim/shared';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 
@@ -10,6 +16,7 @@ import { useApi } from '../lib/useApi';
 export function TicketPage() {
   const { key = '' } = useParams();
   const { data, error, setData } = useApi<TicketResponse>(`/tickets/${encodeURIComponent(key)}`);
+  const history = useApi<SubmissionsResponse>(`/tickets/${encodeURIComponent(key)}/submissions`);
   const [moveError, setMoveError] = useState('');
   const [pending, setPending] = useState(false);
 
@@ -71,6 +78,18 @@ export function TicketPage() {
         >
           Open the code
         </Link>
+        {history.data && history.data.submissions.length > 0 && (
+          <Card title="Submissions">
+            <ul className="space-y-1 text-sm">
+              {history.data.submissions.map((item) => (
+                <li key={item.id}>
+                  {new Date(item.createdAt).toLocaleString()} · {item.tests} tests passed (run in your
+                  browser, unverified)
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
         <Card title="Problem">
           <p className="text-sm">{ticket.description}</p>
         </Card>

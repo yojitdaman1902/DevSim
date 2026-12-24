@@ -9,6 +9,7 @@ export function useAutosave(ticketKey: string) {
   const [state, setState] = useState<SaveState>('saved');
   const waiting = useRef(new Map<string, { timer: number; content: string }>());
   const queue = useRef(Promise.resolve()); // one request at a time keeps saves in order
+  const failed = useRef(new Set<string>()); // paths whose last save did not arrive
 
   const send = useCallback(
     (path: string) => {
@@ -22,9 +23,14 @@ export function useAutosave(ticketKey: string) {
         .then(() => api<void>(`/tickets/${ticketKey}/files`, options))
         .then(
           () => {
-            if (waiting.current.size === 0) setState('saved');
+            failed.current.delete(path);
+            if (failed.current.size > 0) setState('failed');
+            else if (waiting.current.size === 0) setState('saved');
           },
-          () => setState('failed'),
+          () => {
+            failed.current.add(path);
+            setState('failed');
+          },
         );
     },
     [ticketKey],
@@ -52,5 +58,13 @@ export function useAutosave(ticketKey: string) {
     };
   }, [send]);
 
-  return { state, save };
+  /** Sends anything still waiting. Fails if a save did not reach the server. */
+  const flush = useCallback(async () => {
+    [...waiting.current.keys()].forEach(send);
+    if (!(await queue.current.then(() => failed.current.size === 0))) {
+      throw new Error('Your latest changes are not saved. Edit a file to try again.');
+    }
+  }, [send]);
+
+  return { state, save, flush };
 }

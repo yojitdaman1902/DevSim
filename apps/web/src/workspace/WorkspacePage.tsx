@@ -1,12 +1,14 @@
 import { HELPDESK_FILES, type TicketResponse, type WorkspaceResponse } from '@devsim/shared';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { Loading, statusLabels } from '../components/tickets';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { originalFiles } from './files';
+import { TestPanel } from './TestPanel';
 import { useAutosave } from './useAutosave';
+import { useTestRun } from './useTestRun';
 
 // The editor is large, so it is only downloaded when someone opens it.
 const CodeEditor = lazy(() => import('./CodeEditor'));
@@ -35,7 +37,10 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
   const base = `/tickets/${encodeURIComponent(ticketKey)}`;
   const ticket = useApi<TicketResponse>(base);
   const workspace = useApi<WorkspaceResponse>(`${base}/files`);
-  const { state, save } = useAutosave(ticketKey);
+  const { state, save, flush } = useAutosave(ticketKey);
+  const tests = useTestRun(ticketKey);
+  const edits = useRef<Record<string, string>>({}); // what is in the editor right now
+  const [submitting, setSubmitting] = useState(false);
   const [path, setPath] = useState<string>('README.md');
   const [error, setError] = useState('');
 
@@ -48,6 +53,26 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
   }
   const { status, title, criteria } = ticket.data.ticket;
   const files = { ...originalFiles, ...workspace.data.files };
+
+  const change = (file: string, content: string) => {
+    edits.current[file] = content;
+    tests.clear(); // old results no longer describe the code
+    save(file, content);
+  };
+
+  async function submit() {
+    if (!tests.results) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      await flush();
+      const options = { method: 'POST', body: { results: tests.results } } as const;
+      ticket.setData(await api<TicketResponse>(`${base}/submissions`, options));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not submit');
+    }
+    setSubmitting(false);
+  }
 
   async function start() {
     setError('');
@@ -70,6 +95,25 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
         <p role="status" className={`ml-auto shrink-0 ${state === 'failed' ? 'text-danger' : 'text-muted'}`}>
           {status === 'IN_PROGRESS' ? saveLabels[state] : `Read only · ${statusLabels[status]}`}
         </p>
+        <button
+          type="button"
+          disabled={tests.running}
+          onClick={() => tests.run({ ...files, ...edits.current })}
+          className="border-line hover:border-link shrink-0 rounded-lg border px-3 py-1.5 font-medium disabled:opacity-60"
+        >
+          {tests.running ? 'Running…' : 'Run tests'}
+        </button>
+        {status === 'IN_PROGRESS' && (
+          <button
+            type="button"
+            disabled={submitting || !tests.passed}
+            title={tests.passed ? undefined : 'Run the tests and pass all of them first'}
+            onClick={() => void submit()}
+            className="bg-accent hover:bg-accent-hover shrink-0 rounded-lg px-3 py-1.5 font-medium text-white disabled:opacity-50"
+          >
+            Submit
+          </button>
+        )}
         {status === 'TODO' && (
           <button
             type="button"
@@ -108,9 +152,14 @@ function Workspace({ ticketKey }: { ticketKey: string }) {
             ))}
           </ul>
         </aside>
-        <Suspense fallback={<p className="text-muted p-4 text-sm">Loading the editor…</p>}>
-          <CodeEditor files={files} path={path} readOnly={status !== 'IN_PROGRESS'} onChange={save} />
-        </Suspense>
+        <div className="flex min-h-0 min-w-0 flex-col">
+          <div className="min-h-0 flex-1">
+            <Suspense fallback={<p className="text-muted p-4 text-sm">Loading the editor…</p>}>
+              <CodeEditor files={files} path={path} readOnly={status !== 'IN_PROGRESS'} onChange={change} />
+            </Suspense>
+          </div>
+          <TestPanel results={tests.results} error={tests.error} />
+        </div>
       </div>
     </div>
   );

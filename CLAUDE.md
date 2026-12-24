@@ -164,7 +164,9 @@ what they create. There is no linter or frontend test yet.
 - Only changed files are stored (`WorkspaceFile`), per student and ticket, and only while
   the ticket is In progress.
 - Monaco is lazy-loaded and desktop only.
-- Next: run tests in the browser and submit.
+- Tests are in `packages/shared/src/testing`, run in a Web Worker in the student's browser
+  (`runTests` executes code: never call it in the API). Submitting stores the files and the
+  reported results and is the only way to reach In review.
 
 ## Deployment
 

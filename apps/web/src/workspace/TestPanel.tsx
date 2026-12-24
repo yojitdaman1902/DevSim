@@ -1,0 +1,27 @@
+import type { TestResult } from '@devsim/shared';
+
+export function TestPanel({ results, error }: { results: TestResult[] | undefined; error: string }) {
+  if (!results && !error) return null;
+
+  return (
+    <section aria-label="Test results" aria-live="polite" className="border-line bg-surface max-h-56 overflow-y-auto border-t p-3 text-xs">
+      {error && <p className="text-danger">{error}</p>}
+      {results && (
+        <>
+          <p className="mb-2 font-medium">
+            {results.filter((result) => result.passed).length} of {results.length} tests passed
+          </p>
+          <ul className="space-y-1">
+            {results.map((result) => (
+              <li key={result.name}>
+                <span className={result.passed ? 'text-link' : 'text-danger'}>{result.passed ? 'Pass' : 'Fail'}</span>{' '}
+                {result.name}
+                {result.message && <p className="text-muted pl-9 font-mono">{result.message}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
